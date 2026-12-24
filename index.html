@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>0基础 AI 原生协作实战教程 · DeepSeek Harness 桌面版（Nana专用定制版）</title>
+<style>
+:root {
+  --bg: #f6f7fb;
+  --panel: #ffffff;
+  --panel2: #f9fafb;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --ok: #16a34a;
+  --ok-soft: #f0fdf4;
+  --warn: #d97706;
+  --code-bg: #1e293b;
+  --code-text: #f8fafc;
+  --shadow: 0 1px 3px rgba(0,0,0,.07);
+}
+body.dark {
+  --bg: #0f172a;
+  --panel: #1e293b;
+  --panel2: #162032;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --line: #334155;
+  --accent: #60a5fa;
+  --accent-soft: rgba(59,130,246,.15);
+  --ok: #4ade80;
+  --ok-soft: rgba(34,197,94,.12);
+  --code-bg: #0b1120;
+  --code-text: #e2e8f0;
+  --shadow: 0 1px 4px rgba(0,0,0,.35);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.75;
+}
+body.js-on {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+.app { display: none; }
+body.js-on .app { display: flex; height: 100vh; height: 100dvh; }
+/* Fallback static mode (when JS is disabled, e.g. WeChat Quick Look / sandboxed file preview) */
+.static-wrap {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 16px 12px 48px;
+}
+body.js-on .static-wrap { display: none; }
+.static-hd {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px 18px 14px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+.static-hd h1 { font-size: 20px; line-height: 1.35; margin: 6px 0 4px; }
+.static-hd .sub { font-size: 12.5px; color: var(--muted); }
+.static-note {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--accent-soft);
+  border-left: 3px solid var(--accent);
+  padding: 7px 10px;
+  border-radius: 0 6px 6px 0;
+}
+.static-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.stoc-item {
+  display: inline-block;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel2);
+  color: var(--text);
+  font-size: 12.5px;
+  text-decoration: none;
+}
+.stoc-item b { color: var(--accent); margin-right: 4px; }
+.doc-section { margin-bottom: 16px; }
+.doc-section .code-bar .copy-btn { display: none; }
+/* Sidebar */
+.side {
+  width: 310px;
+  min-width: 310px;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  z-index: 40;
+  overscroll-behavior: contain;
+  transition: transform .22s ease;
+}
+.side-backdrop {
+  display: none;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: rgba(15, 23, 42, .45);
+  z-index: 30;
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+.side-backdrop.show {
+  display: block;
+  opacity: 1;
+}
+.side-close {
+  display: none;
+  margin-left: auto;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  border-radius: 6px;
+  width: 30px;
+  height: 30px;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+}
+.side-hd {
+  padding: 18px 18px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.side-hd .tag-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.badge-pill {
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.side-hd h1 {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.side-hd .sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.search-box {
+  padding: 12px 14px 8px;
+}
+.search-box input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel2);
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+}
+.search-box input:focus { border-color: var(--accent); }
+.prog-wrap {
+  padding: 4px 16px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.prog-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.prog-bar {
+  height: 6px;
+  background: var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.prog-bar i {
+  display: block;
+  height: 100%;
+  background: var(--ok);
+  width: 0%;
+  transition: width .25s;
+}
+.nav-list {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 10px 10px 24px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-bottom: 4px;
+  border: 1px solid transparent;
+  transition: background .15s, border-color .15s;
+}
+.nav-item:hover { background: var(--panel2); }
+.nav-item.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.nav-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.nav-item.active .nav-badge {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.nav-title {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.nav-done {
+  color: var(--ok);
+  font-weight: 700;
+  font-size: 14px;
+}
+.side-ft {
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+.btn-mini {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.btn-mini:hover { border-color: var(--accent); color: var(--accent); }
+/* Main */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.topbar {
+  height: 54px;
+  min-height: 54px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 22px;
+  gap: 12px;
+}
+.topbar-l {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.menu-btn {
+  display: none;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.crumb {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.crumb b { color: var(--text); }
+.topbar-r {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.done-btn {
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--text);
+  border-radius: 7px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.done-btn.on {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #fff;
+}
+.scroll-area {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 28px 36px 70px;
+}
+.article {
+  max-width: 880px;
+  margin: 0 auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 32px 38px;
+  box-shadow: var(--shadow);
+}
+.article.fs-lg { font-size: 16.5px; }
+/* Markdown typography */
+.article h1 { font-size: 24px; line-height: 1.35; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.article h2 { font-size: 19px; margin: 28px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); color: var(--accent); }
+.article h3 { font-size: 16px; margin: 20px 0 8px; }
+.article h4 { font-size: 15px; margin: 16px 0 6px; }
+.article p { margin: 10px 0; }
+.article ul, .article ol { margin: 10px 0 10px 22px; }
+.article li { margin: 5px 0; }
+.article hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
+.article blockquote {
+  background: var(--accent-soft);
+  border-left: 4px solid var(--accent);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 14px 0;
+}
+.article blockquote p { margin: 4px 0; }
+.article code {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+}
+.article a { color: var(--accent); text-decoration: none; font-weight: 500; }
+.article a:hover { text-decoration: underline; }
+.tbl-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 14px 0;
+  border-radius: 6px;
+}
+.tbl-hint {
+  display: none;
+  font-size: 11.5px;
+  color: var(--muted);
+  text-align: right;
+  margin: -8px 0 12px;
+}
+.article p, .article li, .article a {
+  overflow-wrap: anywhere;
+}
+.article table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.article th, .article td {
+  border: 1px solid var(--line);
+  padding: 9px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+.article th { background: var(--panel2); font-weight: 700; }
+.article .col-nowrap { white-space: nowrap; }
+.code-wrap {
+  margin: 14px 0;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.code-bar {
+  background: #0f172a;
+  color: #94a3b8;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 12px;
+  font-size: 12px;
+}
+.copy-btn {
+  background: #334155;
+  color: #f8fafc;
+  border: 0;
+  border-radius: 5px;
+  padding: 3px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.copy-btn:hover { background: #475569; }
+.copy-btn.ok { background: #16a34a; }
+.code-wrap pre {
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.code-wrap pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+}
+.task-item { list-style: none; margin-left: -18px; }
+.task-item label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+.task-item label:hover { background: var(--panel2); }
+.task-item input[type=checkbox] { margin-top: 5px; width: 16px; height: 16px; accent-color: var(--ok); cursor: pointer; }
+.task-item input:checked + span { color: var(--muted); text-decoration: line-through; }
+.pager {
+  max-width: 880px;
+  margin: 18px auto 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pager button {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--text);
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: var(--shadow);
+}
+.pager button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.pager button:disabled { opacity: 0.4; cursor: default; }
+/* Glossary hover tooltip */
+.term-tip {
+  border-bottom: 1.5px dashed var(--accent);
+  cursor: help;
+  border-radius: 2px;
+  transition: background .15s;
+}
+.term-tip:hover, .term-tip:focus {
+  background: var(--accent-soft);
+  outline: none;
+}
+#glossary-tip {
+  position: fixed;
+  z-index: 9999;
+  max-width: 310px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 12.5px;
+  line-height: 1.55;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, .32);
+  border: 1px solid rgba(148, 163, 184, .28);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity .12s ease, transform .12s ease;
+}
+#glossary-tip.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+#glossary-tip .gt-title {
+  font-weight: 700;
+  color: #60a5fa;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+#glossary-tip .gt-plain {
+  color: #f8fafc;
+  margin-bottom: 4px;
+}
+#glossary-tip .gt-plain b {
+  color: #fbbf24;
+}
+#glossary-tip .gt-role {
+  color: #cbd5e1;
+  font-size: 12px;
+}
+@media (max-width: 860px) {
+  .side {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: min(310px, 86vw);
+    min-width: 0;
+    transform: translateX(-100%);
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .side.open {
+    transform: translateX(0);
+    box-shadow: 4px 0 24px rgba(0, 0, 0, .28);
+  }
+  .side-close { display: inline-flex; }
+  .search-box input { font-size: 16px; padding: 10px 12px; }
+  .nav-item { padding: 12px; }
+  .menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0 11px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .topbar {
+    height: auto;
+    min-height: 52px;
+    padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
+    gap: 8px;
+  }
+  .topbar-r { gap: 6px; }
+  .btn-mini, .done-btn {
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+  .scroll-area {
+    padding: 12px 10px calc(36px + env(safe-area-inset-bottom));
+  }
+  .article {
+    padding: 18px 14px;
+    border-radius: 10px;
+    font-size: 14.5px;
+    line-height: 1.7;
+  }
+  .article.fs-lg { font-size: 16px; }
+  .article h1 { font-size: 20px; margin-bottom: 12px; padding-bottom: 10px; }
+  .article h2 { font-size: 17px; margin: 22px 0 10px; }
+  .article h3 { font-size: 15.5px; margin: 16px 0 6px; }
+  .article ul, .article ol { margin: 8px 0 8px 18px; }
+  .article blockquote { padding: 10px 12px; margin: 12px 0; }
+  .article table { font-size: 12.5px; }
+  .article th, .article td { padding: 7px 9px; }
+  .tbl-hint.visible { display: block; }
+  .code-bar { padding: 7px 10px; }
+  .copy-btn { min-height: 30px; padding: 4px 12px; font-size: 12px; }
+  .code-wrap pre { padding: 12px; font-size: 12.5px; line-height: 1.55; }
+  .task-item label { padding: 6px 6px; }
+  .pager {
+    margin-top: 14px;
+    gap: 8px;
+  }
+  .pager button {
+    flex: 1;
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 600px) {
+  #glossary-tip {
+    left: 12px !important;
+    right: 12px !important;
+    top: auto !important;
+    bottom: calc(14px + env(safe-area-inset-bottom)) !important;
+    max-width: none;
+    padding: 12px 14px;
+    font-size: 13px;
+    pointer-events: auto;
+  }
+}
+@media (max-width: 540px) {
+  .crumb { font-size: 12.5px; max-width: 34vw; }
+  .theme-lbl { display: none; }
+  .done-btn { padding: 0 9px; font-size: 12px; }
+  .pager { flex-direction: column; }
+  .pager button { width: 100%; }
+}
+</style>
+</head>
+<body>
+<div class="static-wrap">
+  <div class="static-hd">
+    <div class="tag-row"><span class="badge-pill">Nana专用定制版</span><span style="font-size:11px;color:var(--muted);margin-left:6px">DeepSeek Harness 桌面版</span></div>
+    <h1>0基础 AI 原生协作实战教程</h1>
+    <div class="sub">通用方法论 × 生意经营主案例 · 全文静态兼容视图</div>
+    <div class="static-note">当前为微信/离线静态兼容视图，已完整显示全部教程内容。如需体验搜索、进度勾选、一键复制与名词气泡，可点右上角「... → 用其他应用打开」选择浏览器，或在电脑上直接双击本文件打开。</div>
+    <nav class="static-toc"><a class="stoc-item" href="#sec-readme"><b>导读</b> 教程总览与路线图</a><a class="stoc-item" href="#sec-spec"><b>目标</b> 业务目标规格书</a><a class="stoc-item" href="#sec-day0"><b>Day 0</b> 0基础AI扫盲与桌面版初体验</a><a class="stoc-item" href="#sec-day1"><b>Day 1</b> 跨越Chat边界与上下文工程</a><a class="stoc-item" href="#sec-day2"><b>Day 2</b> RePPIT工作流、Spec与MCP</a><a class="stoc-item" href="#sec-day3"><b>Day 3</b> 经验资产化：AGENTS.md与Skills</a><a class="stoc-item" href="#sec-day4"><b>Day 4</b> Agent-Ready环境与多视角审查</a><a class="stoc-item" href="#sec-day5"><b>Day 5</b> AI原生多Agent团队与闭环</a></nav>
+  </div>
+  <section class="article doc-section" id="sec-readme"><h1>0 基础入门：基于 DeepSeek Harness 桌面版的通用 AI 原生协作实战教程</h1>
+<blockquote><p><strong>课程定位</strong>：本教程面向<strong>完全零基础（不懂编程、没用过命令行）</strong>的普通学习者，完整保留并提炼业界前沿的<strong>整套通用 AI 工程方法论</strong>，以 <strong>DeepSeek Harness（DSH）桌面版</strong> 为实操底座，并选取一个真实高频的经营管理目标作为<strong>贯穿全课程的唯一主案例</strong>（见 <a href="#sec-spec" class="doc-link" onclick="if(window.goDoc){goDoc('spec');return false;}">业务目标规格书</a>）。</p>
+<p><strong>学习策略（通用方法 + 真实靶子）</strong>：</p>
+<ul><li><strong>学方法</strong>：掌握一套可以迁移到<strong>任何工作场景</strong>（写报告、做调研、管项目、做运营、审合同、算经营账）的通用 AI 协作体系；</li><li><strong>练实操</strong>：每天的【贯穿案例实操】都用这套通用方法，一步步打通“采购单 → 成本单 → 毛利报价 → 房租与现金流真相”这个真实目标。</li></ul></blockquote>
+<hr>
+<h2>为什么选择 DeepSeek Harness 桌面版？</h2>
+<ol><li><strong>官方原生开源、数据敏感场景更安全</strong>：作为 DeepSeek 官方原生的桌面 Harness 开源工具，对比 WorkBuddy 等同类产品，本地工作区边界透明可控，不会过度收集你的个人信息，处理采购单、成本、报价及财务流水等敏感经营数据时更安心。</li><li><strong>免命令行，开箱即用</strong>：打开软件选中电脑里的某个文件夹（Workspace）就能开始干活。</li><li><strong>不只是聊天（<code>Model + Harness = Agent</code>）</strong>：AI 能自己读文件、调工具、走循环、把成品写回硬盘。</li><li><strong>黑盒变透明（Trajectory 轨迹视图）</strong>：像回放录像一样看清 AI 每一步读了什么、思考了什么、花了多少 Token，随时可回溯分支（Fork）。</li><li><strong>规则与技能沉淀（<code>AGENTS.md</code> / <code>SKILL.md</code> / Creator Mode）</strong>：把个人经验写进工作区文档，甚至在创造模式下用中文对话造出自己的小工具。</li><li><strong>原生多角色协作（Subagents）</strong>：桌面端直接查看主会话和多个子智能体（Subagents）的分工轨迹与汇总结果。</li></ol>
+<blockquote><p><strong>安装与账号准备</strong>：</p>
+<ul><li><strong>DeepSeek Harness 桌面版下载</strong>：<a href="https://www.deepseek.com/harness/" target="_blank" rel="noopener">https://www.deepseek.com/harness/</a></li><li><strong>用户注册、登录与充值入口</strong>：<a href="https://platform.deepseek.com/usage" target="_blank" rel="noopener">https://platform.deepseek.com/usage</a></li></ul></blockquote>
+<hr>
+<h2>6 天通用课程路线图（Day 0 ~ Day 5）</h2>
+<div class="tbl-wrap"><table><thead><tr><th class="col-nowrap">天数</th><th>通用核心方法（迁移到一切工作）</th><th>贯穿案例实操（落地<a href="#sec-spec" class="doc-link" onclick="if(window.goDoc){goDoc('spec');return false;}">业务目标</a>）</th></tr></thead><tbody><tr><td class="col-nowrap"><strong><a href="#sec-day0" class="doc-link" onclick="if(window.goDoc){goDoc('day0');return false;}">Day 0</a></strong></td><td><strong>0 基础 AI 扫盲 &amp; 桌面版首秀</strong><br>大白话搞懂 12 个核心名词与桌面端四大界面</td><td>建练习工作区，放入采购/销售/费用资料，让 AI 盘点并看懂轨迹视图</td></tr><tr><td class="col-nowrap"><strong><a href="#sec-day1" class="doc-link" onclick="if(window.goDoc){goDoc('day1');return false;}">Day 1</a></strong></td><td><strong>Agent 循环、笨区与上下文税</strong><br>理解“6 倍幂律”与两段式干净上下文工作法</td><td>会话 A 清洗出标准成本底稿 → 新会话 B 算单品毛利与建议报价</td></tr><tr><td class="col-nowrap"><strong><a href="#sec-day2" class="doc-link" onclick="if(window.goDoc){goDoc('day2');return false;}">Day 2</a></strong></td><td><strong>RePPIT 五步法、Spec 先行与 MCP</strong><br>按 L1~L4 复杂度选模式；先审 Spec 再开工</td><td>用 RePPIT + 通用 Spec 模板，拆解“表上有利润但身上没现金”</td></tr><tr><td class="col-nowrap"><strong><a href="#sec-day3" class="doc-link" onclick="if(window.goDoc){goDoc('day3');return false;}">Day 3</a></strong></td><td><strong>经验资产化：Rules、Skills 与 Creator Mode</strong><br>从历史纠偏挖矿，分离全局规范与专项 SOP</td><td>沉淀《工作区手册 <code>AGENTS.md</code>》+《成本与报价测算 <code>SKILL.md</code>》</td></tr><tr><td class="col-nowrap"><strong><a href="#sec-day4" class="doc-link" onclick="if(window.goDoc){goDoc('day4');return false;}">Day 4</a></strong></td><td><strong>Agent-Ready 环境与多视角审查</strong><br>12%→98% 小步验证原理、四象限与模型反转</td><td>整理杂乱单据目录，用独立会话/换模型做三视角核对与防漏算</td></tr><tr><td class="col-nowrap"><strong><a href="#sec-day5" class="doc-link" onclick="if(window.goDoc){goDoc('day5');return false;}">Day 5</a></strong></td><td><strong>多 Agent 团队与“在回路之上”</strong><br>4 种通用编排模式、自进化飞轮与人的定位</td><td>指挥 4 角色 Subagent 团队，自动产出《单品报价与现金流一页纸》</td></tr></tbody></table></div></section><section class="article doc-section" id="sec-spec"><h1>业务目标规格书：小微经营“采购—成本—报价—现金流”智能分析与决策体系</h1>
+<blockquote><p>本文档定义了一套面向日常经营场景的结构化、可衡量业务目标规格（Spec），作为本教程贯穿全程的实战主案例与验收基准。</p></blockquote>
+<hr>
+<h2>一、核心业务问题</h2>
+<ol><li><strong>日常制单重复繁琐，缺乏经营复盘</strong>：采购单、成本单与销售登记长期依赖手工逐项维护，精力消耗在低价值重复操作中，难以形成常态化的经营分析。</li><li><strong>单品盈利与定价依据缺失</strong>：采购成本（进货价、运费、辅料与损耗等）未与销售单品打通核算，无法准确掌握各 SKU 的真实单位成本与当前毛利率，对外报价缺乏量化支撑。</li><li><strong>账面毛利与实际现金流脱节</strong>：销售总表仅反映“售价 − 货品成本”的毛利额，未纳入房租、水电、人工等固定费用摊销，也未区分权责发生与现金收付（客户回款、供应商付款及备货压资），容易出现“账面有利润、账上无结余”的管理盲区。</li></ol>
+<hr>
+<h2>二、总体目标（North Star Goal）</h2>
+<blockquote><p><strong>依托 DeepSeek Harness 桌面版，建立一套面向 0 基础经营者的标准化 AI 辅助工作流与多智能体协作体系：打通“采购单、成本单、销售总表、固定费用与供应商付款”四类台账，实现单品真实成本与毛利率透明化、按目标利润自动输出保本底线与建议报价、以及账面利润与实际现金流向清晰可溯，推动日常经营从经验驱动转向数据驱动。</strong></p></blockquote>
+<hr>
+<h2>三、三大核心子目标与验收标准</h2>
+<h3>子目标 1：减少手工重复，建立统一规范的经营资料底座</h3>
+<ul><li><strong>业务动作</strong>：将采购单、成本单、销售总表、房租与供应商付款流水按固定目录归档，并制定统一计算口径手册（<code>AGENTS.md</code>）。</li><li><strong>验收标准</strong>：<ul><li>新进采购单进入指定目录后，可通过预设技能（<code>SKILL.md</code>）快速整理为标准成本底稿，告别重复手工抄表；</li><li>关键口径书面明确（含税/不含税、运费/包材/损耗的分摊方式、最小销售单位换算规则）。</li></ul></li></ul>
+<h3>子目标 2：看清单品毛利率，建立科学报价模型</h3>
+<ul><li><strong>业务动作</strong>：打通“采购单 → 成本单 → 当前售价”，核算每个产品的真实单位总成本、单品毛利额与毛利率，并基于目标利润反推报价。</li><li><strong>验收标准</strong>：<ul><li>输出《单品成本与毛利红黑榜》，清晰区分<strong>高毛利核心款</strong>、<strong>微利跑量款</strong>与<strong>低毛利/亏损款</strong>；</li><li>对每个产品输出 <strong>3 档可执行报价</strong>：<code>保本底价（不亏钱最低线）</code>、<code>安全目标价（覆盖固定费用摊销）</code>、<code>理想利润报价</code>。</li></ul></li></ul>
+<h3>子目标 3：打通三层账目，实现利润与现金流去向透明</h3>
+<ul><li><strong>业务动作</strong>：将销售总表的“账面毛利”，与房租/水电/人工等固定开销、实际供应商付款流水及压货库存金额做三方对账。</li><li><strong>验收标准</strong>：<ul><li>每次经营复盘同步输出三层核心结果：<strong>① 销售账面毛利</strong> vs <strong>② 扣除固定费用后的真实经营净利</strong> vs <strong>③ 本期实际净现金流（明确资金流向：供应商货款/备货压资、旧欠款或固定支出）</strong>；</li><li>明确指出影响现金结余的主要因素，并给出下一周期可执行的控费、催款、备货或调价建议。</li></ul></li></ul>
+<hr>
+<h2>四、计算边界与风控红线</h2>
+<ol><li><strong>严禁猜测或补全数字</strong>：原始表格缺失采购价、数量、运费、期初余额或流水时，统一标记 <code>[待核实]</code>，不得估算凑平。</li><li><strong>公式显性可验算</strong>：所有毛利率与报价均须列出完整算式供人工复核（如：<code>毛利率 = (售价 - 单位总成本) / 售价</code>；<code>目标毛利报价 = 单位总成本 / (1 - 目标毛利率)</code>）。</li><li><strong>人守最终决策权</strong>：AI 仅负责数据归集、核算预警与方案建议；调价、停售亏损品、调整备货及大额付款决策由经营者本人最终拍板。</li></ol></section><section class="article doc-section" id="sec-day0"><h1>Day 0（零基础先修）：AI 基础扫盲与 DeepSeek Harness 桌面版初体验</h1>
+<blockquote><p><strong>面向人群</strong>：完全零基础、没学过编程、平时只偶尔用过网页版 AI 聊天的同学。</p>
+<p><strong>今日目标</strong>：用大白话搞懂 <strong>12 个必知 AI 核心名词</strong>，认识 <strong>DeepSeek Harness 桌面版</strong>，并用我们的贯穿实战目标（<a href="#sec-spec" class="doc-link" onclick="if(window.goDoc){goDoc('spec');return false;}">业务目标规格书</a>）完成第一次“带本地文件夹干活”。</p></blockquote>
+<hr>
+<h2>一、先建立一个底层直觉：AI 到底是怎么工作的？</h2>
+<p>记住这一个生活比喻，后面所有概念全都能秒懂：</p>
+<blockquote><p><strong>大语言模型（LLM）就像一位“读过全人类几乎所有公开书籍，但今天刚入职、记忆桌面有限、且死要面子的超级实习生”。</strong></p></blockquote>
+<p>它有三个与生俱来的特点：</p>
+<ol><li><strong>靠“概率接龙”说话，不知道就爱瞎编（幻觉）</strong>：它不是在数据库里查死答案，而是算“前面说了这些字，后面接什么最像人话”。碰到你自己的内部信息时，如果不给它看原件，它就会一本正经地编造——这叫 <strong>幻觉（Hallucination）</strong>。</li><li><strong>记忆桌面有限（聊久了会忘事）</strong>：每次对话，你发的问题、上传的资料、之前的聊天历史全摆在一张固定大小的“办公桌”上，这张桌子叫 <strong>上下文窗口（Context Window）</strong>。桌子堆满，旧规则就会被挤掉。</li><li><strong>网页聊天是“隔着玻璃聊”，桌面底座给了它“手脚”</strong>：以前要你一格格复制贴进聊天框；而 <strong>DeepSeek Harness 桌面版</strong> 相当于给大脑配齐了文件夹权限、工具和工作台，让它真正成为能替你干活的 <strong>Agent（智能体）</strong>。</li></ol>
+<hr>
+<h2>二、0 基础必懂：12 个核心 AI 名词大白话词典</h2>
+<div class="tbl-wrap"><table><thead><tr><th>名词</th><th>大白话翻译（生活比喻）</th><th>通用工作里的意义</th></tr></thead><tbody><tr><td><strong>LLM（大语言模型）</strong></td><td><strong>超级大脑本身</strong>（如 DeepSeek、Claude、GPT）</td><td>负责理解语义、逻辑推理和生成文字。</td></tr><tr><td><strong>Prompt（提示词）</strong></td><td><strong>你给 AI 派活时说的话 / 写的指令</strong></td><td>提示词越模糊，产出越像平庸套话。</td></tr><tr><td><strong>Token（词元）</strong></td><td><strong>AI 读字与计费的最小单位</strong>（1个汉字 ≈ 1.5~2 Token）</td><td>用来衡量“花了多少成本”和“桌面还剩多少空间”。</td></tr><tr><td><strong>Context Window（上下文窗口）</strong></td><td><strong>AI 面前那张“工作桌面”的大小</strong></td><td>你贴的话 + AI 读的文件 + 之前的回复全占桌面空间。</td></tr><tr><td><strong>Hallucination（幻觉）</strong></td><td>AI 不懂装懂、<strong>一本正经地编造事实或数字</strong></td><td>必须靠“给足真实资料 + 强制标注出处 + 独立审查”消除。</td></tr><tr><td><strong>System Prompt（系统指令）</strong></td><td><strong>贴在工位墙上的最高厂规</strong></td><td>设定角色、原则与绝对红线（比如“找不到依据绝不瞎猜”）。</td></tr><tr><td><strong>Tool Calling（工具调用）</strong></td><td>AI 自己<strong>伸手去翻文件夹、打开文档、搜索、保存文件</strong></td><td>让 AI 从“靠猜”变成“看真实证据干活”。</td></tr><tr><td><strong>Agent（智能体）</strong></td><td><strong>大脑 + 手脚 + 自主检查循环</strong></td><td>为了完成目标能自己连续操作好几步、边看结果边修正。</td></tr><tr><td><strong>Harness（运行底座）</strong></td><td><strong>把模型包装成可用工作台的“外壳系统”</strong></td><td>DeepSeek 的公式：<strong><code>Model + Harness = Agent</code></strong>。本课用的桌面版就是它。</td></tr><tr><td><strong>MCP（模型上下文协议）</strong></td><td><strong>AI 世界的“USB-C 通用接口”</strong></td><td>让桌面端像插 U 盘一样接上外部软件（云文档、表格、数据库等）。</td></tr><tr><td><strong>Skill（技能）</strong></td><td><strong>写进文档里的可复用“标准 SOP + 判断经验”</strong></td><td>把你最擅长的某套做事流程固化下来，随叫随用。</td></tr><tr><td><strong>Subagent（子智能体）</strong></td><td><strong>主 AI 临时派出去分头干活的“专职小帮手”</strong></td><td>隔离复杂工作流、避免主桌面被塞满（Day 5 重点用）。</td></tr></tbody></table></div>
+<hr>
+<h2>三、初识 DeepSeek Harness 桌面版（4 个关键区域）</h2>
+<p>零基础用户无需关心命令行，只要认识桌面版的 4 个核心概念：</p>
+<ol><li><strong>Workspace（工作区）</strong>：你电脑上的一个普通文件夹。选定后，AI 就有权限读写这里面的文件，同时不会乱碰你电脑其他隐私文件。</li><li><strong>主对话区</strong>：你用大白话给 AI 派活的聊天窗口。</li><li><strong>Trajectory View（轨迹视图 / 执行回放）</strong>：<strong>极其好用的“透视镜”！</strong> 可以一步步回放 AI 刚才到底调用了什么工具、打开了哪个文件、消耗了多少 Token、耗时几秒，还能从某一步 <strong>分支（Fork）</strong> 重来。</li><li><strong>Creator Mode（创造模式）与 Subagent 面板</strong>：分别用于“用中文对话定制桌面小工具/插件”和“同时指挥多个子智能体分头干活”。</li></ol>
+<hr>
+<h2>四、Day 0 贯穿案例实操：挂载工作区，首次盘点资料（20 分钟）</h2>
+<p>今天我们用 <a href="#sec-spec" class="doc-link" onclick="if(window.goDoc){goDoc('spec');return false;}">业务目标规格书</a> 的场景作为首次练手（如果你平时做别的岗位，也可以顺手放进几份你自己的周报/项目文档对比体验）：</p>
+<h3>第 0 步：下载桌面版并完成账号充值</h3>
+<ol><li>下载并安装 <strong>DeepSeek Harness 桌面版</strong>：<a href="https://www.deepseek.com/harness/" target="_blank" rel="noopener">https://www.deepseek.com/harness/</a></li><li>前往官方平台完成注册、登录与少量额度充值（用于模型调用计费）：<a href="https://platform.deepseek.com/usage" target="_blank" rel="noopener">https://platform.deepseek.com/usage</a></li></ol>
+<h3>第 1 步：建一个练习文件夹</h3>
+<p>在电脑桌面新建文件夹 <strong><code>AI实战练习区</code></strong>，往里面放进近期真实资料（哪怕不完整也没关系）：</p>
+<ul><li>2~3 份采购单 / 进货单、1 份成本单、1 份销售总表、1 份房租及供应商付款记录。</li></ul>
+<h3>第 2 步：在桌面版运行第 1 次“工具型”任务</h3>
+<p>打开 <strong>DeepSeek Harness 桌面版</strong>，将 <strong>Workspace（工作区）</strong> 指向 <strong><code>AI实战练习区</code></strong>，发送以下通用盘点指令：</p>
+<div class="code-wrap"><div class="code-bar"><span class="code-lang">text</span><button type="button" class="copy-btn" onclick="copyCode(this)">复制内容</button></div><pre><code>你好，我是零基础用户，正在学习把 AI 当成能干活的智能体，而不是普通聊天工具。
+请查看当前工作区里的所有文件，逐一读取它们的大致结构与内容，并在文件夹里新建一个名为《00_资料盘点与缺口清单.md》的文件，记录：
+1. 工作区里一共发现了哪些文件，每份文件是什么类型、包含哪些关键字段/栏目；
+2. 结合我的目标（算清每个产品的真实毛利率与合理报价，并搞清楚为什么销售表看似有利润但现金都去了供应商和房租），目前还缺哪些关键数据或口径说明？
+注意：本轮只做盘点与提问，不要自行估算任何数字。</code></pre></div>
+<h3>第 3 步：打开 Trajectory 轨迹视图“看透幕后”</h3>
+<p>任务完成后：</p>
+<ol><li>切换到 <strong>Trajectory（轨迹视图）</strong>，亲眼看一次 AI 是如何连续调用“列目录 → 读文件 → 写文件”这几个工具的，顺便看一眼消耗了多少 <strong>Token</strong>；</li><li>打开你电脑上的 <strong><code>AI实战练习区</code></strong>，确认《00_资料盘点与缺口清单.md》已经实实在在生成在硬盘里。</li></ol>
+<hr>
+<h2>五、Day 0 通关自检</h2>
+<ul><li class="task-item"><label><input type="checkbox" data-ck="day0_chk_0" onchange="toggleCheck(this)"><span>我能用自己的话解释清楚 LLM、Token、上下文窗口、幻觉、Agent、Harness、MCP、Skill 和 Subagent。</span></label></li><li class="task-item"><label><input type="checkbox" data-ck="day0_chk_1" onchange="toggleCheck(this)"><span>我已经在 DeepSeek Harness 桌面版挂载了工作区，并在轨迹视图里看懂了 AI 是怎么“动用工具”的。</span></label></li></ul>
+<blockquote><p>明天进入 <strong><a href="#sec-day1" class="doc-link" onclick="if(window.goDoc){goDoc('day1');return false;}">Day 1</a></strong>：为什么把一大堆资料直接扔进对话框会让 AI 越聊越笨？学会通用的“上下文工程与两段式工作法”！</p></blockquote></section><section class="article doc-section" id="sec-day1"><h1>Day 1：跨越 Chat 边界 —— 理解 Agent 循环与“上下文工程”</h1>
+<blockquote><p><strong>通用核心能力</strong>：彻底区分“Chat 聊天”和“Agent 循环”，掌握 <strong>“Dumb Zone（笨区）”</strong>、<strong>“上下文税（Context Tax）”</strong> 与 <strong>“阶段性干净上下文工作法”</strong>——这套方法适用于写长报告、做行业研究、做数据核算等一切复杂任务。</p>
+<p><strong>使用底座</strong>：DeepSeek Harness 桌面版（<strong>Trajectory 轨迹视图</strong> + <strong>会话分支 Fork / 新建会话</strong>）</p></blockquote>
+<hr>
+<h2>一、通用原理：从“Chat 思维”到“Agent 循环 + 上下文工程”</h2>
+<h3>1. Chat 与 Agent 的本质区别</h3>
+<ul><li><strong>Chat 模式</strong>：<code>人问一句 → AI 凭模糊印象猜一句</code>（靠人肉不断复制粘贴、补救纠偏）。</li><li><strong>Agent 模式</strong>：AI 在底座（Harness）中自己跑一个闭环：</li></ul>
+<div class="code-wrap"><div class="code-bar"><span class="code-lang">文本 / 指令</span><button type="button" class="copy-btn" onclick="copyCode(this)">复制内容</button></div><pre><code>  接收目标 → 思考 → 调用工具（读文件/检索/核对）→ 观察真实反馈 → 自我修正 → 循环直到达标</code></pre></div>
+<h3>2. 为什么对话一长，AI 就会变笨还费钱？</h3>
+<p>很多人以为“窗口大就能把所有背景、几十个文件、几十轮修改全塞在一起”，但理论模型与 28 万次真实 API 调用的实证数据揭示了两大陷阱：</p>
+<ol><li><strong>“Dumb Zone（笨区）”效应</strong> 只有工作桌面（上下文窗口）前 <strong>1/2 ~ 3/4 属于“聪明区”</strong>。一旦桌面被几十轮闲聊、试错报错和无关文本填满，模型就会掉进“笨区”——注意力严重分散，忘记最早设定的硬性要求，开始看串行、丢细节。</li><li><strong>“上下文税（Context Tax）”的 6 倍幂律</strong><ul><li>每调用一次工具或发一次消息，AI 都要把桌面上的<strong>全部历史记录从头重读一遍</strong>；</li><li>实证数据表明：<strong>上下文规模每翻一倍，Token 消耗约暴涨 6 倍</strong>（幂指数 2.55）；</li><li>当窗口扩大到 64 万 Token 时，AI 每一步真正引用到的有用内容依然只有约 <strong>8,000 Token（仅占 2.5%）</strong>，其余 97.5% 全是又贵又干扰判断的垃圾噪音！</li><li>即使强行把长对话“压缩摘要（Compaction）”，也会损失 99% 原始细节，导致随后 30 步里人的纠偏率飙升 <strong>2.37 倍</strong>。</li></ul></li></ol>
+<hr>
+<h2>二、通用的“干净上下文”四大黄金工作法（全场景通用）</h2>
+<p>无论你是写方案、做市场调研还是整理经营账目，永远遵守这 4 条原则：</p>
+<ol><li><strong>上下文工程 &gt; 提示词润色</strong>：AI 答非所问，通常不是你“语气不够客气”，而是桌面太乱、缺关键证据或被历史错误误导了。</li><li><strong>一阶段一会话（两段式/多段式落盘法）</strong>：<ul><li><strong>会话 A（只做信息抽取与事实整理）</strong>：让 AI 读完一堆原始杂料，提炼成一份精炼干净的《事实底稿.md》存盘，<strong>关闭会话 A</strong>。</li><li><strong>会话 B（新开空白窗口，只做分析与创作）</strong>：只把《事实底稿.md》放进新桌面，让 AI 在 ~2~3 万 Token 的清醒状态专心出成果。</li></ul></li><li><strong>按需读取，不一次性塞满</strong>：让 AI 先看文件名或目录大纲，用到哪份读哪份。</li><li><strong>用 Trajectory 的 Fork（分支）替代原地死磕</strong>：如果在桌面版某一步聊歪了，不要继续往下骂它纠缠——打开 <strong>Trajectory 轨迹视图</strong>，回到还没走歪的那一步直接 <strong>Fork（分支）</strong>，把后面的错误历史干净甩掉！</li></ol>
+<hr>
+<h2>三、Day 1 贯穿案例实操：把“浑浑噩噩算单”变成两段式干净工作流（30 分钟）</h2>
+<p>今天把刚才的通用方法，直接用在我们的目标（<a href="#sec-spec" class="doc-link" onclick="if(window.goDoc){goDoc('spec');return false;}">业务目标规格书</a>）中解决“单据琐碎、总算串行、不知产品毛利和报价”的痛点：</p>
+<h3>第 1 步：开会话 A —— 只做数据清洗与单位成本归集（15 分钟）</h3>
+<p>在 DeepSeek Harness 桌面版新建会话，发送：</p>
+<div class="code-wrap"><div class="code-bar"><span class="code-lang">text</span><button type="button" class="copy-btn" onclick="copyCode(this)">复制内容</button></div><pre><code>本轮会话【只做原始单据清洗与取证】，不要算销售总表，也不要急着给经营建议。
+请读取工作区里的采购单和成本单，整理并保存为《01_标准单品成本底稿.md》，输出表格包含：
+| 产品名称 | 最小销售单位 | 采购单价 | 分摊运费与包装损耗 | 单位总成本 | 依据文件名 |
+
+约束：
+1. 若采购大单位（箱/件）和销售单位（个/斤）不同，写清换算比例；文件没写换算的标 [待确认换算]，严禁估算。
+2. 缺运费或损耗记录的标 [待核实]。</code></pre></div>
+<p>完成后，人工扫一眼《01_标准单品成本底稿.md》，把标 <code>[待确认]</code> 的地方补全（这一步就把所有琐碎原件消化完毕了）。</p>
+<h3>第 2 步：新开空白会话 B —— 干净桌面算单品毛利与报价（15 分钟）</h3>
+<p>关掉会话 A（把杂乱的采购单过程留在历史里），<strong>新开一个干净会话</strong>，发送：</p>
+<div class="code-wrap"><div class="code-bar"><span class="code-lang">text</span><button type="button" class="copy-btn" onclick="copyCode(this)">复制内容</button></div><pre><code>请只读取《01_标准单品成本底稿.md》和销售表里的产品售价（无需重读原始零碎采购单）。
+请完成单品毛利率与建议报价分析，保存为《02_单品毛利与报价分析.md》：
+1. 计算每个产品的：单品毛利额 = 售价 - 单位总成本；当前毛利率 = 毛利额 / 售价 × 100%，按毛利率从低到高排序；
+2. 用公式【建议报价 = 单位总成本 / (1 - 目标毛利率)】，分别为每个产品算出：保本底价（0%）、25%毛利参考价、35%毛利参考价，并与当前售价对比标注调价建议。</code></pre></div>
+<blockquote><p><strong>举一反三（通用迁移）</strong>：以后你写任何长报告、竞品分析或项目总结，都可以复用完全一样的节奏——<strong>会话 A 专门从长资料抽《证据底稿.md》，新开会话 B 只看底稿出成品</strong>，准确率立刻翻倍、Token 费用大降。</p></blockquote>
+<hr>
+<h2>四、Day 1 通关自检</h2>
+<ul><li class="task-item"><label><input type="checkbox" data-ck="day1_chk_0" onchange="toggleCheck(this)"><span>我能讲清 Agent 循环、Dumb Zone（笨区）和“上下文每翻倍、成本涨 6 倍”的道理。</span></label></li><li class="task-item"><label><input type="checkbox" data-ck="day1_chk_1" onchange="toggleCheck(this)"><span>我掌握了“阶段性落盘 + 新开干净窗口”和用 Trajectory Fork 甩掉错误历史的通用方法。</span></label></li><li class="task-item"><label><input type="checkbox" data-ck="day1_chk_2" onchange="toggleCheck(this)"><span>我已经通过两段式流程，拿到了清晰准确的第一版《单品毛利与报价分析.md》。</span></label></li></ul></section><section class="article doc-section" id="sec-day2"><h1>Day 2：从随意提问到规范交付 —— RePPIT 工作流、Spec 与 MCP</h1>
+<blockquote><p><strong>通用核心能力</strong>：告别“想到哪问到哪”的 Vibe Working（盲目瞎聊），掌握生产级通用的 <strong>RePPIT 五步工作流</strong>、<strong>L1~L4 任务复杂度分级</strong>、<strong>1 页 Spec（规格书）模板</strong>，以及 <strong>MCP 外部工具接入哲学</strong>。</p>
+<p><strong>使用底座</strong>：DeepSeek Harness 桌面版（<strong>Spec 先审后干</strong> + <strong>MCP 客户端概念</strong>）</p></blockquote>
+<hr>
+<h2>一、通用原理：为什么需要 RePPIT 与 Spec 先行？</h2>
+<p>直接丢一句“帮我做个好方案”给 AI，得到的一定是看似华丽实则空洞的 <strong>AI Slop（AI 垃圾）</strong>——因为你的真实约束、受众和验收标准全没说出来。</p>
+<p>课程提出了一套适合所有复杂工作的通用骨架——<strong>RePPIT 五步法</strong>：</p>
+<div class="code-wrap"><div class="code-bar"><span class="code-lang">文本 / 指令</span><button type="button" class="copy-btn" onclick="copyCode(this)">复制内容</button></div><pre><code>[R] Research（调研）   ──▶ 只读背景与资料，摸清现状与缺口，落盘《调研备忘录》
+        │
+[P] Propose（提议）    ──▶ 要求 AI 提出 2~3 套不同思路与取舍对比，由人拍板选 1 套
+        │
+[P] Plan（定规格 Spec）──▶ 写出 1 页《任务规格书（Spec）》（含边界与验收标准），人亲手改定！
+        │
+[I] Implement（实施）  ──▶ 新开干净会话，严格按批准后的 Spec 分步产出正文/结果
+        │
+[T] Test（验收）       ──▶ 对照 Spec 里的验收清单逐条自检与修补</code></pre></div>
+<blockquote><p><strong>核心杠杆率</strong>：在 <strong>Spec 里改一行字</strong>（明确“这个不做、那个按什么口径算”），只需要 30 秒；等 AI 写完 5000 字再返工重写，要花 30 分钟。<strong>复杂任务：不审 Spec，不开工。</strong></p></blockquote>
+<hr>
+<h2>二、通用任务复杂度分级（别拿大炮打蚊子）</h2>
+<div class="tbl-wrap"><table><thead><tr><th class="col-nowrap">级别</th><th>通用判断标准</th><th>适用场景举例</th><th>对应 AI 用法</th></tr></thead><tbody><tr><td class="col-nowrap"><strong>L1</strong></td><td>1 步直达、几乎无风险</td><td>改写邮件语气、翻译一段话、发催款通知</td><td><strong>直接对话（Simple Prompt）</strong></td></tr><tr><td class="col-nowrap"><strong>L2</strong></td><td>目标明确、结构简单</td><td>周报、短会纪要、单张采购单核对</td><td><strong>先列提纲（Make a Plan）</strong>：确认 3~5 条提纲再生成</td></tr><tr><td class="col-nowrap"><strong>L3</strong></td><td>跨多份材料、口径复杂</td><td>经营利润与现金流诊断、竞品专题、活动全案</td><td><strong>完整 RePPIT</strong>：调研落盘 → 选方案 → 审 Spec → 干净窗口执行</td></tr><tr><td class="col-nowrap"><strong>L4</strong></td><td>超大型跨领域项目</td><td>年度战略白皮书、大型标书、全公司流程重构</td><td><strong><code>(调研 → 计划) × N</code></strong>：拆成多个子模块文档接力</td></tr></tbody></table></div>
+<hr>
+<h2>三、通用工具哲学：用 MCP 给桌面端装上“USB-C 接口”</h2>
+<p>如果每次都要手动导出表格、复制文件太麻烦，现代 AI 系统靠 <strong>MCP（Model Context Protocol）</strong> 把外部软件（云盘、飞书/Notion 文档、数据库、邮件、浏览器）标准化接入进来。DeepSeek Harness 桌面版原生内置了 MCP 客户端支持（在轨迹视图里以 <code>mcp__工具名__动作名</code> 显示）。</p>
+<p>不管未来你接什么业务软件，记住课程总结的两条<strong>通用选型与设计原则</strong>：</p>
+<ol><li><strong>按“业务结果”设计工具，不按“零碎动作”</strong>：宁要一个“按月份拉取全部已付款流水汇总”的高层工具，也不要让 AI 自己去调 8 个零碎接口拼数据。</li><li><strong>工具宁精勿滥（避免撑爆上下文）</strong>：用不上的外部工具就关掉，只留当前工作需要的工具；工具太多时，采用“先搜索工具、再按需执行”的模式节省 90% 的上下文占用。</li></ol>
+<hr>
+<h2>四、通用资产：可直接复用的《标准任务 Spec 模板》</h2>
+<p>做任何 L3/L4 任务（写产品需求、做行业研究、写活动方案、或做财务诊断），都先让 AI 填好这份通用 Spec，<strong>你改完确认再执行</strong>：</p>
+<div class="code-wrap"><div class="code-bar"><span class="code-lang">markdown</span><button type="button" class="copy-btn" onclick="copyCode(this)">复制内容</button></div><pre><code># 任务规格说明书（Spec）：[任务名称]
+
+## 1. 背景与核心目标（Why &amp; What）
+- 为什么要做这件事 / 要解什么核心疑问：
+- 交付给谁看（受众画像与最关心的结论）：
+- 成功标准（用一句话描述“拿到手什么样才算合格”）：
+
+## 2. 边界与明确“不做”的内容（Out of Scope）
+- 本次明确**不写/不做**的内容（防止 AI 凑字数写空话）：
+- 硬性约束（数据口径、时间范围、禁止编造规则）：
+
+## 3. 输入材料清单（Inputs）
+- 必读工作区文件：
+- 已知缺失但暂不补充的字段（遇到时如何标记）：
+
+## 4. 执行步骤与交付结构（Plan）
+- Step 1：
+- Step 2：
+- Step 3：
+
+## 5. 验收标准（Test / Acceptance Criteria）
+- [ ] 标准 1：
+- [ ] 标准 2：
+- [ ] 标准 3：</code></pre></div>
+<hr>
+<h2>五、Day 2 贯穿案例实操：用 RePPIT 查清“账面有利润、身上没钱”（45 分钟）</h2>
+<p>把上面的<strong>通用 Spec 模板</strong>和 <strong>RePPIT</strong> 流程，精准打到 <a href="#sec-spec" class="doc-link" onclick="if(window.goDoc){goDoc('spec');return false;}">业务目标规格书</a> 的第二个核心难题上——搞清销售总表、房租固定费用和供应商付款流水之间的去向缺口：</p>
+<ol><li><strong>R — Research（10 分钟）</strong>： 新建会话 1，让 AI 只读取工作区里的“销售总表、房租/水电/人工固定费用表、供应商付款流水”，产出 <strong><code>《03_收支与现金去向摸底备忘录.md》</code></strong>，只列清进出项大类和缺口（比如有没有记期初余额、有没有记压货库存），<strong>不准下结论</strong>。</li><li><strong>P — Propose（5 分钟）</strong>： 让 AI 基于备忘录给出 <strong>2 种诊断拆解思路</strong>（例如：思路 A“从三层利润漏斗拆：销售毛利 → 扣房租人工后净利 → 实际现金流”；思路 B“重点排查供应商备货压资与赊账回款周期”），你决定“两条主线合并拆解”。</li><li><strong>P — Plan / Spec（10 分钟）</strong>： 让 AI 套用第 4 节的《通用 Spec 模板》，生成 <strong><code>Spec_利润与现金流诊断.md</code></strong>，在其中明确写出： <strong>你亲自打开 <code>Spec_利润与现金流诊断.md</code> 检查修改第 2 节和第 5 节后批准。</strong><ul><li><em>执行步骤</em>：① 算销售毛利；② 扣房租水电人工算真实经营净利；③ 对比“卖出的货成本”与“实际付给供应商的钱”，看钱是不是压在备货/还旧账里了，算出最后口袋净余钱；④ 算出“每 100 元销售额里有多少元要去交房租和杂费”。</li><li><em>验收标准</em>：所有加减乘除可按计算器验算；缺期初余额时严禁编造，直接写 <code>[缺期初余额，仅算本期净流入流出]</code>。</li></ul></li><li><strong>I + T — 新开干净窗口执行并验算（20 分钟）</strong>： <strong>新开会话 2</strong>，只让它读取《摸底备忘录》、《标准单品成本底稿》和定稿后的《Spec》，产出 <strong><code>《04_利润与现金流诊断报告.md》</code></strong>，并要求它最后对照 Spec 逐条验算总数是否闭环！</li></ol>
+<hr>
+<h2>六、Day 2 通关自检</h2>
+<ul><li class="task-item"><label><input type="checkbox" data-ck="day2_chk_0" onchange="toggleCheck(this)"><span>我掌握了通用的 RePPIT 五步法，且手头留好了《标准任务 Spec 模板》可用于今后任何复杂工作。</span></label></li><li class="task-item"><label><input type="checkbox" data-ck="day2_chk_1" onchange="toggleCheck(this)"><span>我能根据 L1~L4 判断什么时候该直接对话，什么时候必须先写 Spec。</span></label></li><li class="task-item"><label><input type="checkbox" data-ck="day2_chk_2" onchange="toggleCheck(this)"><span>我通过实操跑通了一套“Spec 驱动分析”，第一次清楚看到了销售表账面毛利、扣房租净利和实际现金流之间的真实差额。</span></label></li></ul></section><section class="article doc-section" id="sec-day3"><h1>Day 3：把经验固化成资产 —— AGENTS.md、Skills 与 Creator Mode</h1>
+<blockquote><p><strong>通用核心能力</strong>：不再每次开新对话都重复交代背景和个人习惯，学会用 <strong><code>AGENTS.md</code>（工作区手册）</strong>、<strong><code>SKILL.md</code>（可复用技能 SOP）</strong>、<strong>Hooks（确定性门禁）</strong> 分层沉淀团队与个人经验，并在 DeepSeek Harness 桌面版 <strong>Creator Mode</strong> 中体验“用自然语言造工具”。</p>
+<p><strong>使用底座</strong>：DeepSeek Harness 桌面版（<strong><code>AGENTS.md</code></strong> + <strong><code>SKILL.md</code></strong> + <strong>Creator Mode 创造模式</strong>）</p></blockquote>
+<hr>
+<h2>一、通用工程分层：7 种引导方式与三层核心资产</h2>
+<p>很多人的提示词越写越长，最后变成一个“啥都管、但 AI 啥都记不住”的大杂烩。课程把定制 Agent 的手段清晰分成三层资产 + 一道硬防线：</p>
+<div class="tbl-wrap"><table><thead><tr><th>层级</th><th>通用定位</th><th>上下文成本与加载机制</th><th>该放什么内容？</th></tr></thead><tbody><tr><td><strong><code>AGENTS.md</code>（根手册）</strong></td><td><strong>工作区地图与总厂规</strong></td><td>会话启动即常驻加载（<strong>必须精简 &lt; 200 行</strong>）</td><td>目录地图、核心通用约定、绝对红线、交付自检命令</td></tr><tr><td><strong>Rules（条件规则）</strong></td><td><strong>特定场景规章</strong></td><td>仅在触及某类文件或场景时按需加载</td><td>仅针对特定文档/模块才生效的约束（如“对外合同必查条款”）</td></tr><tr><td><strong><code>SKILL.md</code>（技能包）</strong></td><td><strong>可跨项目复用的专业 SOP</strong></td><td><strong>渐进式披露</strong>：平时只露“名字+触发描述”，命中任务才读正文</td><td>某类高频任务的标准流程、<strong>人类判断准则与禁忌</strong>（如周报、调研、算账）</td></tr><tr><td><strong>Hooks（确定性门禁）</strong></td><td><strong>自动触发的安检门</strong></td><td>在主上下文之外自动执行，绕过遗忘</td><td>必须 100% 强制执行的动作（格式校验、敏感词拦截、发送前卡点）</td></tr></tbody></table></div>
+<blockquote><p><strong>核心比喻</strong>：“厨师带着自己的刀具穿梭于不同厨房（Chefs bring their own knives between kitchens）。” <code>AGENTS.md</code> 属于特定的工作文件夹；<code>Skills</code> 则是你个人随身携带的专业能力资产库，换到任何新项目都照样能用。</p></blockquote>
+<hr>
+<h2>二、写出高质量 <code>SKILL.md</code> 的 4 条通用法则</h2>
+<ol><li><strong>从你自己的“纠偏聊天记录”里挖矿（Mine your transcripts）</strong>： Skill 的真正灵魂不是写步骤，而是<strong>编码人类的判断力（Encoding Judgment）</strong>。翻一翻你以前总打断 AI 纠正的地方——把那些“每次都要重新骂一遍的规矩”提炼出来！</li><li><strong>一个 Skill 只做一件聚焦的事</strong>：不要做大而全的万能 Skill，拆成一个个精准的小技能，方便组合复用。</li><li><strong>重点打磨 <code>description</code>（触发条件）</strong>：大多数 Skill 死于“写了却没被正确触发”。必须同时写清 <strong>什么时候该用（触发词/场景）</strong> 以及 <strong>什么时候不要用（反例边界）</strong>。</li><li><strong>明确写出“绝对不要做什么（What NOT to do）”</strong>：具体的禁止清单，比空喊“请专业严谨”有效十倍。</li></ol>
+<hr>
+<h2>三、通用模板 vs 案例落地</h2>
+<h3>模板 A：通用 <code>AGENTS.md</code> 结构（任何行业都能直接套用的骨架）</h3>
+<div class="code-wrap"><div class="code-bar"><span class="code-lang">markdown</span><button type="button" class="copy-btn" onclick="copyCode(this)">复制内容</button></div><pre><code># 工作区操作手册（AGENTS.md）
+
+## 1. 工作区目录地图（请先按地图找资料）
+- `[输入原件目录]/`：原始参考资料（只读，严禁篡改）
+- `[中间底稿目录]/`：调研底稿、任务 Spec
+- `[最终交付目录]/`：最终成稿与输出
+- `skills/`：专项技能目录
+
+## 2. 通用工作约定与口径
+- [写清你领域的默认语言、口径、格式要求]
+- 遇到关键信息缺失时，先提 2~3 个具体问题确认，严禁编造。
+
+## 3. 绝对红线（不可违背）
+- [列出 2~3 条最致命的错误，如数据无出处标 `[待核实]`、禁止泄漏隐私]
+
+## 4. 交付前自检清单
+在报告“完成”前必须自查：[列出 3 条具体的核对动作]</code></pre></div>
+<hr>
+<h3>案例落地 1：把我们的生意目标装进这套通用骨架</h3>
+<p>按照上面通用结构，为 <a href="#sec-spec" class="doc-link" onclick="if(window.goDoc){goDoc('spec');return false;}">业务目标规格书</a> 落地出你工作区的专属 <strong><code>AGENTS.md</code></strong> 和第 1 个技能 <strong><code>skills/采购转成本与报价测算/SKILL.md</code></strong>：</p>
+<p><strong><code>AGENTS.md</code> 关键内容</strong>：</p>
+<ul><li><strong>目录地图</strong>：<code>01_采购与成本原件/</code>（只读）、<code>02_销售与费用流水/</code>、<code>03_核算规范与底稿/</code>、<code>04_经营看板与报告/</code>、<code>skills/</code>。</li><li><strong>统一核算口径</strong>：写明你的含税/不含税口径、运费与包装损耗分摊规则，以及<strong>固定费用警示线</strong>（如：每 100 元销售额约有 15 元要拿去交房租人工，单品毛利低于 18% 基本等于白干）。</li><li><strong>算账红线</strong>：缺单价、缺箱/个换算比例一律标 <code>[待核实]</code>，严禁估算凑平。</li></ul>
+<p><strong><code>skills/采购转成本与报价测算/SKILL.md</code> 关键内容</strong>：</p>
+<div class="code-wrap"><div class="code-bar"><span class="code-lang">markdown</span><button type="button" class="copy-btn" onclick="copyCode(this)">复制内容</button></div><pre><code>---
+name: purchase-to-margin-pricing
+description: 将新采购单转化为标准单品成本明细，并测算当前毛利率与三档建议报价。当用户提到“新采购单”、“做成本单”、“算毛利率”或“应该报价多少”时触发；当用户仅问房租或总现金流时不要触发。
+---
+
+# 采购单转成本单与定价测算 SOP
+
+## 核心步骤与判断规则
+1. 提取采购名目、规格、数量、进货价及运费杂费，统一换算成最小销售单位（个/件/斤）。
+2. 按 `AGENTS.md` 规则分摊运费与损耗，算出【单位总成本】；若进价比历史底稿上涨超 5%，标出 `⚠️进价上涨预警`。
+3. 计算每个产品的三档报价：
+   - **保本底线价**：`单位总成本`
+   - **安全覆盖价（如 25% 毛利）**：`单位总成本 / (1 - 0.25)`
+   - **理想盈利价（如 35% 毛利）**：`单位总成本 / (1 - 0.35)`
+4. 与当前售价对比，直接标出“建议涨价/优化”的具体金额。
+
+## 绝对不要做什么（来自踩坑经验）
+- 不要把“整箱采购价”当成“单个销售成本”直接计算！
+- 不要遗漏运费与包装损耗导致表面赚钱实则亏本！
+- 不要只给“建议适当提价”的模糊建议，必须给精确对比表。</code></pre></div>
+<hr>
+<h2>四、DeepSeek Harness 通用能力体验：Creator Mode（用中文造小工具）</h2>
+<p>DeepSeek Harness 桌面版基于“一切皆插件（Everything is a Plugin）”设计。除了用文字写 Skill，你还可以开启 <strong>Creator Mode（创造模式）</strong>，用普通中文对话让它直接帮你构建并热安装一个轻量级桌面小工具或快捷预设。</p>
+<ul><li><strong>通用玩法</strong>：例如“建一个每周五工作复盘快捷按钮”、“做一个自动给生成文件加日期前缀的小插件”。</li><li><strong>在本次案例中的玩法</strong>：在 Creator Mode 里输入：</li></ul>
+<blockquote><p>“帮我做一个配合 <code>skills/采购转成本与报价测算/SKILL.md</code> 使用的快捷预设：以后我选中任意一张采购单，它就自动算完单位成本、标出涨价预警和三档报价，并保存进 <code>04_经营看板与报告/</code>。”</p></blockquote>
+<hr>
+<h2>五、Day 3 实战练习（45 分钟）</h2>
+<ol><li><strong>建立通用工作区骨架（15 分钟）</strong>：参照通用 <code>AGENTS.md</code> 模板，为你手头的练习工作区建好子目录与 <code>AGENTS.md</code>（记得把你真实的税费、运费和房租分摊警示线填进去）。</li><li><strong>上线你的第 1 个专业技能（20 分钟）</strong>：保存 <code>skills/采购转成本与报价测算/SKILL.md</code>，新开会话丢进一张采购单只说一句“帮我按规矩做成本单并算报价”，测试自动触发效果（同时思考：你工作里还有哪件事很琐碎，比如“写周报”或“整理会议待办”，也可以用同样方法再写 1 个通用 Skill）。</li><li><strong>体验 Creator Mode（10 分钟）</strong>：切换至桌面版的创造模式，用自然语言让它帮你建一个最简单的小工具或快捷指令预设。</li></ol>
+<hr>
+<h2>六、Day 3 通关自检</h2>
+<ul><li class="task-item"><label><input type="checkbox" data-ck="day3_chk_0" onchange="toggleCheck(this)"><span>我掌握了通用 AI 工程里的四层资产分工：<code>AGENTS.md</code>（地图红线）、Rules（条件规则）、<code>SKILL.md</code>（专项 SOP）与 Hooks（自动门禁）。</span></label></li><li class="task-item"><label><input type="checkbox" data-ck="day3_chk_1" onchange="toggleCheck(this)"><span>我学会了从过去的“纠偏记录”里提炼“不要做什么”写进 Skill，而不只是写空洞口号。</span></label></li><li class="task-item"><label><input type="checkbox" data-ck="day3_chk_2" onchange="toggleCheck(this)"><span>我已经在工作区部署好了自己的 <code>AGENTS.md</code> 和第 1 个真正省去琐碎手工劳动的 <code>SKILL.md</code>。</span></label></li></ul></section><section class="article doc-section" id="sec-day4"><h1>Day 4：Agent-Ready 环境与多视角审查</h1>
+<blockquote><p><strong>通用核心能力</strong>：理解 <strong>“环境比大脑更重要”</strong> 的底层法则、<strong>“小步检查（12% → 98%）”</strong> 的数学原理、<strong>可验证性四象限</strong>，以及用 <strong>模型反转 + 多角色风险分级审查</strong> 解决“AI 生成很快、但真假难辨”的通用瓶颈。</p>
+<p><strong>使用底座</strong>：DeepSeek Harness 桌面版（<strong>规范目录环境</strong> + <strong>新开干净会话 / 切换模型做独立审查</strong>）</p></blockquote>
+<hr>
+<h2>一、通用底层铁律：如果你能验证它，Agent 就能解决它</h2>
+<p>业界实践给出了一个非常震撼的视角：</p>
+<blockquote><p><strong>“Agent 本质是一台‘猜测—检查’机器：模型负责猜测，环境负责检查。”</strong></p></blockquote>
+<h3>一道适用于所有复杂任务的数学题</h3>
+<p>假设一件复杂任务（不管是写一套标书、做行业数据报告，还是算清月度账目）有 <strong>20 个步骤</strong>，即使 AI 每一步准确率高达 <strong>90%</strong>：</p>
+<ul><li><strong>做法 A（不管过程，最后一起看一眼）</strong>：<code>0.9²⁰ ≈ 12%</code> —— <strong>只有 12% 的概率全对（88% 会翻车）！</strong></li><li><strong>做法 B（切分成小步，每一步都配检查标准，错了最多自动重改 3 次）</strong>：<code>(1 - 0.1³)²⁰ ≈ 98%</code> —— <strong>整件事成功的概率飙升至 98%！</strong></li></ul>
+<hr>
+<h2>二、通用分析工具：可验证性 × 检查频率四象限</h2>
+<p>把日常工作放进这张通用象限图里，立刻看清为什么有的任务 AI 一用就灵、有的却老翻车：</p>
+<div class="tbl-wrap"><table><thead><tr><th class="col-nowrap">检查频率</th><th>标准模糊（Vibes 凭感觉）</th><th>标准精确（Precise 可明确判对错）</th></tr></thead><tbody><tr><td class="col-nowrap"><strong>做完才看一眼</strong></td><td><strong>Coin Flip（抛硬币）</strong><br>例：“帮我写份漂亮方案” → <em>纯靠玄学</em></td><td><strong>Long Shot（赌大考）</strong><br>例：一口气算完几十张单据最后才核总账 → <em>一错全废</em></td></tr><tr><td class="col-nowrap"><strong>每小步都核查</strong></td><td><strong>Coached（教练伴随式）</strong><br>例：品牌文章/PPT 逐段打磨对齐品味 → <em>稳定收敛</em></td><td><strong>Autopilot（自动驾驶）</strong><br>例：每步有加总校验、数据源核对与格式门禁的流水线 → <em>高可靠自动完成</em></td></tr></tbody></table></div>
+<p><strong>改造任何任务的通用方向</strong>：少发“大而模糊的抛硬币任务”；通过<strong>拆小步骤 + 给定清晰验收标准（Rubric）</strong>，把工作往右侧和上方推！</p>
+<hr>
+<h2>三、如何把任意工作文件夹改造成“Agent-Ready”？</h2>
+<p>人类习惯在杂乱文件夹里靠“问同事、凭印象”绕开问题；但隐性知识（Tribal Knowledge）会直接让 AI 失灵。通用的 <strong>4 条环境改造原则</strong>：</p>
+<ol><li><strong>建立单一事实来源（SSOT）</strong>：消灭 <code>方案v1</code>、<code>方案_最终版</code>、<code>方案_真最终版</code> 并存；作废版本全部丢进 <code>99_历史归档/</code> 并禁止读取。</li><li><strong>命名可导航</strong>：用 <code>YYYY-MM-DD_类型_主题</code> 命名，让 AI 不用盲目打开所有文件就知道信息在哪。</li><li><strong>放入标杆范例（Golden Examples）</strong>：建一个 <code>examples/</code> 文件夹放 1~2 份你最满意的历史作品，比空口解释风格有效十倍。</li><li><strong>明确检查方法与禁区</strong>：把“怎么算合格、哪些只读不准动”写进 <code>AGENTS.md</code>。</li></ol>
+<hr>
+<h2>四、通用审查框架：当生成变快，“Review”才是新瓶颈</h2>
+<p>当 AI 几分钟就能生成几十页报告或完整表格时，<strong>审查质量</strong>成了最值钱的环节。课程总结的 <strong>AI 审查 4 大通用原则</strong>：</p>
+<ol><li><strong>模型反转（Model Inversion）与隔离审查</strong>：绝对不要在刚生成初稿的同一会话里让 AI 自审（它有自我辩护偏见）。必须<strong>新开一个干净会话</strong>，有条件最好<strong>切换另一个厂商或更强的推理模型</strong>来审。</li><li><strong>多专职角色并行会诊 + 综合裁判</strong>：不要只问“看看有没有问题”，而是拆出 3 个不同专业视角并发挑刺，再去重汇总。</li><li><strong>写死 <code>What to Flag</code> vs <code>What NOT to Flag</code>（消除噪音）</strong>：禁止审稿 AI 提无聊的文字修辞建议，只准报实质性错漏与风险。</li><li><strong>风险分级路由（Risk-Tiered Review）</strong>：低风险内部草稿 AI 审完即用；涉及<strong>资金、对外报价/合同、合规、高管汇报</strong>的高风险交付，AI 排雷后必须路由给人做最终拍板。</li></ol>
+<h3>通用《多视角审查指令模板》（全场景适用）</h3>
+<div class="code-wrap"><div class="code-bar"><span class="code-lang">markdown</span><button type="button" class="copy-btn" onclick="copyCode(this)">复制内容</button></div><pre><code>请作为独立审校团队，阅读《任务 Spec》与《待审初稿》（不要受之前生成过程影响），分别从三个视角审查：
+1. **事实与逻辑审计员**：核对关键数据、引用是否有据可查，找出逻辑矛盾或算式错漏；
+2. **挑剔的最终受众**：指出哪里结论不够前置、哪些建议空洞不可落地；
+3. **合规与风险官**：排查是否违反 `AGENTS.md` 红线、是否超出 Spec 边界或存在严重风险盲区。
+
+【绝对禁止报告的噪音】：禁止提“某词可换同义词”等纯修辞偏好建议；禁止抱怨 Spec 中已列为“不做”的内容。
+输出格式：① 总体裁决（3 句话内）；② 必改硬伤清单（位置 | 问题 | 改法）；③ 最多 3 条低优先级提示。</code></pre></div>
+<hr>
+<h2>五、Day 4 贯穿案例实操：让经营账目文件夹就绪，并跑一次三视角财务审校（45 分钟）</h2>
+<p>把上面的<strong>通用原则</strong>直接应用到你的 <strong><code>AI实战练习区</code></strong>：</p>
+<ol><li><strong>做一次 Agent-Ready 大扫除（20 分钟）</strong>：<ul><li>把旧版作废的采购单、旧草稿统统移进 <code>99_历史归档/</code>，在 <code>AGENTS.md</code> 写明禁止读取归档目录；</li><li>规范文件名（如 <code>2026-12-24_采购单_A供应商.csv</code>）；</li><li>放 1 份你最满意的成本报价表样式放进 <code>examples/标杆成本报价单.md</code>。</li></ul></li><li><strong>跑一次“隔离新窗口 + 三视角财务核账”（25 分钟）</strong>：<ul><li>在 DeepSeek Harness 桌面版<strong>新开一个干净会话</strong>（有条件切换另一个模型）；</li><li>套用第 4 节的通用《多视角审查指令模板》，将三位专家微调贴合本次任务：<strong>① 账目复核员</strong>（核对箱/个单位换算、运费分摊及三层利润加减法能否闭环对账）、<strong>② 定价盈利顾问</strong>（揪出看似有毛利但扣掉房租摊销其实在倒贴钱的产品）、<strong>③ 现金流风险官</strong>（核查有没有漏掉压货备货或供应商应付账款导致的缺钱真相）；</li><li>检查它揪出了哪些隐藏错漏，并把最容易再犯的 1 个盲区写回 Day 3 的 <code>AGENTS.md</code> 或 <code>SKILL.md</code>！</li></ul></li></ol>
+<hr>
+<h2>六、Day 4 通关自检</h2>
+<ul><li class="task-item"><label><input type="checkbox" data-ck="day4_chk_0" onchange="toggleCheck(this)"><span>我理解了“小步验证（98%）vs 一次闷头算到底（12%）”与“可验证性四象限”的通用原理。</span></label></li><li class="task-item"><label><input type="checkbox" data-ck="day4_chk_1" onchange="toggleCheck(this)"><span>我学会了如何把任何杂乱的工作文件夹改造成 Agent-Ready 环境（单一事实来源 + 标杆示例 + 清晰命名）。</span></label></li><li class="task-item"><label><input type="checkbox" data-ck="day4_chk_2" onchange="toggleCheck(this)"><span>我已经习惯用“独立新会话/换模型 + 多视角 + 禁报废话噪音”的框架，来给重要 AI 产出做把关。</span></label></li></ul></section><section class="article doc-section" id="sec-day5"><h1>Day 5：AI 原生多 Agent 团队与“人在回路之上”</h1>
+<blockquote><p><strong>通用核心能力</strong>：掌握 <strong>4 种经典多 Agent 编排模式</strong>、<strong>“In the Loop → On the Loop（在回路之上）”</strong> 的自运行与自改进运营闭环，以及 <strong>AI 时代人的 4 项不可替代能力</strong>——并在 DeepSeek Harness 桌面版落地你的首个多角色团队。</p>
+<p><strong>使用底座</strong>：DeepSeek Harness 桌面版（<strong>Subagents 子智能体调度</strong> + <strong>子会话面板与面包屑切换</strong> + <strong>Trajectory 全局复盘</strong>）</p></blockquote>
+<hr>
+<h2>一、通用原理：效率的三次跃迁与四种多 Agent 阵型</h2>
+<p>AI 工程实践总结了人机协作的三代演进：<code>① 单轮问答/补全（~15% 提效）</code> → <code>② 同步单任务协作（25%~35% 提效）</code> → <code>③ 多 Agent 并发与异步流水线（2 倍以上提效）</code>。<br>更重要的是，把杂活拆给子智能体（Subagents）干，能从根本上控制上下文税：<strong>每个全新子 Agent 从 ~3 万 Token 的清爽桌面起步，干完只交摘要回主控，彻底避免主控掉进 Dumb Zone。</strong></p>
+<h3>四种通用多 Agent 协作阵型（按场景选用）</h3>
+<div class="tbl-wrap"><table><thead><tr><th>阵型名称</th><th>协作结构</th><th>通用适用场景（不限行业）</th></tr></thead><tbody><tr><td><strong>1. Subagents（主从分工）</strong></td><td>1 个主控统筹 + 多个隔离子 Agent 分头干活，只交精炼摘要回来</td><td>信息搜集、长资料清洗、同时处理多类来源的数据汇总</td></tr><tr><td><strong>2. Agent Teams（团队辩论）</strong></td><td>共享任务清单 + 多个专长 Agent 互相沟通、质疑与证伪对方假设，再达共识</td><td>复杂商业根因排查、重大策略正反压力测试、头脑风暴</td></tr><tr><td><strong>3. Generator–Verifier（生成-验证环）</strong></td><td>生成者产出初稿 → 独立验证者对照 Spec 挑刺打分 → 不达标则打回重写</td><td>对准确性、模板格式与合规红线要求极高的正式交付物</td></tr><tr><td><strong>4. Primary + Smart Friend（主帅+副手）</strong></td><td>主 Agent 遇不确定细节时，向独立干净的“专家副手”定向求证拿精确答案</td><td>长方案撰写途中精准核对某条法规/专业参数，避免污染主窗口</td></tr></tbody></table></div>
+<hr>
+<h2>二、通用运营闭环：从“In the Loop”到“On the Loop（在回路之上）”</h2>
+<p>在“Software Factory（软件工厂）”这一 AI 原生团队运营模型中，描绘了未来的终极运行图景：<strong>人不再坐在流水线里逐字逐表手动干活，而是站在系统之上（On the Loop）定方向、守关口、持续升级系统。</strong></p>
+<div class="code-wrap"><div class="code-bar"><span class="code-lang">文本 / 指令</span><button type="button" class="copy-btn" onclick="copyCode(this)">复制内容</button></div><pre><code>[外部需求 / 周期触发]
+       │
+       ▼
+  ① 调研建 Spec    ──▶ ★【人工关口 1】：定方向、审 Spec（人最值钱的 5 分钟）
+       │
+       ▼
+  ② 多 Agent 并行/异步执行（各角色隔离窗口 + 挂载 Tools &amp; Skills）
+       │
+       ▼
+  ③ 多视角审查与风险分级 ──▶ ★【人工关口 2】：低风险自动过；高风险（钱/对外/合规）人审
+       │
+       ▼
+  ④ 成品预览与交付 ──▶ ★【人工关口 3】：人做最终品味（Taste）确认与发布
+       │
+       ▼
+  ⑤ 自进化飞轮（Observer）：每次翻车或跑偏 → 沉淀为新 Rule / Skill / 工具，错误率随时间趋近于 0！</code></pre></div>
+<h3>衡量效能的正确标尺 &amp; 落地节奏</h3>
+<ul><li><strong>看业务产出，不看 Token 数量</strong>：关注 <strong>交付周期缩短了多少</strong>、<strong>每份高质量产出需要人工介入几次</strong>，而不是“我今天聊了多少句”。</li><li><strong>“爬 → 走 → 跑（Crawl, Walk, Run）”</strong>：永远从“高重复、有明确对错标准、试错成本低”的场景起步跑稳，再逐步扩展。</li><li><strong>AI 越来越强，人的 4 项护城河愈发昂贵</strong>：<strong>① 定义真实意图（Intent）</strong>、<strong>② 系统与边界设计（Architecture）</strong>、<strong>③ 审美与判断品味（Taste）</strong>、<strong>④ 最终结果担责（Accountability）</strong>。</li></ul>
+<hr>
+<h2>三、Day 5 毕业实战（Capstone）：在桌面版指挥你的“4 角色经营参谋团队”（60 分钟）</h2>
+<p>现在，我们把前面学到的 <strong>通用多 Agent 编排（主从分工 + 红队对抗验证 + 自进化闭环）</strong> 完整落地到你的真实经营目标上！</p>
+<p>确认 <strong><code>AI实战练习区</code></strong> 中已放好前几天准备的 <code>AGENTS.md</code>、<code>skills/采购转成本与报价测算/SKILL.md</code>、<code>01_采购与成本原件/</code> 和 <code>02_销售与费用流水/</code>。<br>在 <strong>DeepSeek Harness 桌面版</strong> 新开一个空白会话，发送以下<strong>多 Agent 总控指令</strong>：</p>
+<div class="code-wrap"><div class="code-bar"><span class="code-lang">markdown</span><button type="button" class="copy-btn" onclick="copyCode(this)">复制内容</button></div><pre><code>请你担任本次工作流的【总控主管（Lead）】，严格采用“主从分工 + 独立对抗验证”的多 Agent 架构，带我完成一次从“采购成本报价”到“利润与现金流诊断”的端到端交付：
+
+### 阶段 1：盘点与 Spec 确认（等待我回复“确认”再继续）
+先快速扫一眼 `AGENTS.md`、`01_采购与成本原件/` 和 `02_销售与费用流水/` 的文件列表，给我列出一页简明的《本次执行 Spec》（明确要用哪些文件、遵循什么口径、以及最终验收标准），然后暂停等我确认。
+
+### 阶段 2：派发 2 个隔离 Subagents 并行工作（保护主会话上下文）
+我确认 Spec 后，不要在主会话里自己硬读所有原始表格！请派出 2 个独立子智能体：
+- **Subagent 1（成本与报价核算员）**：按 `AGENTS.md` 和 `skills/采购转成本与报价测算/SKILL.md`，只负责核算单品单位成本、当前毛利率、保本价/安全价/理想价以及进价涨超 5% 预警，交回精简汇总表。
+- **Subagent 2（利润与现金流侦探）**：只负责读取销售总表、房租水电人工固定费用与供应商付款流水，拆解【销售账面毛利 → 扣固定费用经营净利 → 实收减供应商实付净现金流】三层账目，说清钱究竟主要去向了哪里。
+
+### 阶段 3：生成阶段汇总 + 派发独立红队验证官（Generator–Verifier）
+- 将 Subagent 1 与 2 的结论合并保存为 `03_核算规范与底稿/阶段汇总.md`。
+- 接着派发 **Subagent 3（红队审计官）**：在完全隔离的新上下文中，只对照 `AGENTS.md` 和原始单据复核 `阶段汇总.md`，重点抓【单位换算错误、漏算房租运费、以及暗中亏本卖的产品】，严禁提文字排版废话。
+- 最后，你结合审计官意见修正问题，在 `04_经营看板与报告/` 生成《今日经营决策一页纸.md》，并向我汇报：最需调价/止损的产品、身上没钱的最主要原因、以及仍缺的 `[待核实]` 单据。</code></pre></div>
+<h3>跑完后的 3 个关键复盘动作</h3>
+<ol><li><strong>点开 DeepSeek Harness 的 Subagent 面板 &amp; 面包屑切换器</strong>：亲自切进 Subagent 1、2、3 的子会话里看一看——体会什么叫“每个员工只在自己干净的桌子干活，主控桌面永远清爽”。</li><li><strong>在 Trajectory 里核查总耗时与 Token 成本</strong>。</li><li><strong>启动自进化飞轮（也是今后用一切 AI 系统的习惯）</strong>：找出《今日经营决策一页纸.md》里 1 个还不合你心意的地方，立刻补写一条规则进 <code>AGENTS.md</code> 或 <code>SKILL.md</code>——<strong>下一次，你的整个 AI 团队就会自动避开这个坑。</strong></li></ol>
+<hr>
+<h2>6 天结业总自检（通用能力迁移）</h2>
+<p>当你完成今天这一战，你手里不仅有了一套能每天帮你算毛利、定报价、查现金流的桌面端实战系统，更重要的是你已经掌握了 <strong>可以复制到任何未来新工作的通用 AI 原生工作法</strong>：</p>
+<ul><li class="task-item"><label><input type="checkbox" data-ck="day5_chk_0" onchange="toggleCheck(this)"><span><strong>通用概念</strong>：分清大脑、桌面（上下文）、幻觉、MCP 工具、底座（Harness）、技能（Skill）与子智能体（Subagent）。</span></label></li><li class="task-item"><label><input type="checkbox" data-ck="day5_chk_1" onchange="toggleCheck(this)"><span><strong>上下文控制</strong>：任何复杂任务都懂得先落盘底稿、再开干净窗口，不跟 AI 在烂会话里死磕。</span></label></li><li class="task-item"><label><input type="checkbox" data-ck="day5_chk_2" onchange="toggleCheck(this)"><span><strong>RePPIT 与 Spec</strong>：先调研、再比选、后审 Spec 再执行，把返工消灭在动笔前。</span></label></li><li class="task-item"><label><input type="checkbox" data-ck="day5_chk_3" onchange="toggleCheck(this)"><span><strong>经验资产化</strong>：习惯用 <code>AGENTS.md</code> 管环境、用 <code>SKILL.md</code> 固化个人判断，甚至用 Creator Mode 造专属小工具。</span></label></li><li class="task-item"><label><input type="checkbox" data-ck="day5_chk_4" onchange="toggleCheck(this)"><span><strong>环境与多视角审查</strong>：懂得拆小步验证、整理 Agent-Ready 目录，并用独立窗口/不同模型互相挑刺。</span></label></li><li class="task-item"><label><input type="checkbox" data-ck="day5_chk_5" onchange="toggleCheck(this)"><span><strong>多 Agent 编排</strong>：能用 4 种协作阵型调度多角色 AI 团队，在“回路之上”靠意图、品味与系统迭代实现持续提效。</span></label></li></ul></section>
+</div>
+<div class="app">
+  <div class="side-backdrop" id="backdrop" onclick="closeSide()"></div>
+  <aside class="side" id="side">
+    <div class="side-hd">
+      <div class="tag-row">
+        <span class="badge-pill">Nana专用定制版</span>
+        <span style="font-size:11px;color:var(--muted)">DeepSeek Harness 桌面版</span>
+        <button type="button" class="side-close" onclick="closeSide()" aria-label="关闭目录">✕</button>
+      </div>
+      <h1>0基础 AI 原生协作实战教程</h1>
+      <div class="sub">通用方法论 × 生意经营主案例</div>
+    </div>
+    <div class="search-box">
+      <input id="search" type="search" placeholder="搜索章节或关键词（如 Spec、毛利、MCP）..." autocomplete="off">
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-meta"><span id="prog-txt">学习进度 0/8</span><span id="prog-pct">0%</span></div>
+      <div class="prog-bar"><i id="prog-fill"></i></div>
+    </div>
+    <div class="nav-list" id="nav"></div>
+    <div class="side-ft">
+      <span>本地自动保存进度</span>
+      <button type="button" class="btn-mini" onclick="resetAll()">重置进度</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-l">
+        <button type="button" class="menu-btn" onclick="toggleSide()">☰ 目录</button>
+        <div class="crumb" id="crumb">教程总览</div>
+      </div>
+      <div class="topbar-r">
+        <button type="button" class="btn-mini" onclick="toggleFont()">字号</button>
+        <button type="button" class="btn-mini" id="theme-btn" onclick="toggleTheme()">🌙 <span class="theme-lbl">深色</span></button>
+        <button type="button" class="done-btn" id="done-btn" onclick="toggleDone()">标记已学</button>
+      </div>
+    </header>
+    <div class="scroll-area" id="scroll">
+      <article class="article" id="article"></article>
+      <div class="pager">
+        <button type="button" id="prev-btn" onclick="stepDoc(-1)">← 上一节</button>
+        <button type="button" id="next-btn" onclick="stepDoc(1)">下一节 →</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="glossary-tip" role="tooltip" aria-hidden="true"></div>
+<script>
+const DOCS = [{"id": "readme", "badge": "导读", "title": "教程总览与路线图", "file": "README.md", "html": "<h1>0 基础入门：基于 DeepSeek Harness 桌面版的通用 AI 原生协作实战教程</h1>\n<blockquote><p><strong>课程定位</strong>：本教程面向<strong>完全零基础（不懂编程、没用过命令行）</strong>的普通学习者，完整保留并提炼业界前沿的<strong>整套通用 AI 工程方法论</strong>，以 <strong>DeepSeek Harness（DSH）桌面版</strong> 为实操底座，并选取一个真实高频的经营管理目标作为<strong>贯穿全课程的唯一主案例</strong>（见 <a href=\"#sec-spec\" class=\"doc-link\" onclick=\"if(window.goDoc){goDoc('spec');return false;}\">业务目标规格书</a>）。</p>\n<p><strong>学习策略（通用方法 + 真实靶子）</strong>：</p>\n<ul><li><strong>学方法</strong>：掌握一套可以迁移到<strong>任何工作场景</strong>（写报告、做调研、管项目、做运营、审合同、算经营账）的通用 AI 协作体系；</li><li><strong>练实操</strong>：每天的【贯穿案例实操】都用这套通用方法，一步步打通“采购单 → 成本单 → 毛利报价 → 房租与现金流真相”这个真实目标。</li></ul></blockquote>\n<hr>\n<h2>为什么选择 DeepSeek Harness 桌面版？</h2>\n<ol><li><strong>官方原生开源、数据敏感场景更安全</strong>：作为 DeepSeek 官方原生的桌面 Harness 开源工具，对比 WorkBuddy 等同类产品，本地工作区边界透明可控，不会过度收集你的个人信息，处理采购单、成本、报价及财务流水等敏感经营数据时更安心。</li><li><strong>免命令行，开箱即用</strong>：打开软件选中电脑里的某个文件夹（Workspace）就能开始干活。</li><li><strong>不只是聊天（<code>Model + Harness = Agent</code>）</strong>：AI 能自己读文件、调工具、走循环、把成品写回硬盘。</li><li><strong>黑盒变透明（Trajectory 轨迹视图）</strong>：像回放录像一样看清 AI 每一步读了什么、思考了什么、花了多少 Token，随时可回溯分支（Fork）。</li><li><strong>规则与技能沉淀（<code>AGENTS.md</code> / <code>SKILL.md</code> / Creator Mode）</strong>：把个人经验写进工作区文档，甚至在创造模式下用中文对话造出自己的小工具。</li><li><strong>原生多角色协作（Subagents）</strong>：桌面端直接查看主会话和多个子智能体（Subagents）的分工轨迹与汇总结果。</li></ol>\n<blockquote><p><strong>安装与账号准备</strong>：</p>\n<ul><li><strong>DeepSeek Harness 桌面版下载</strong>：<a href=\"https://www.deepseek.com/harness/\" target=\"_blank\" rel=\"noopener\">https://www.deepseek.com/harness/</a></li><li><strong>用户注册、登录与充值入口</strong>：<a href=\"https://platform.deepseek.com/usage\" target=\"_blank\" rel=\"noopener\">https://platform.deepseek.com/usage</a></li></ul></blockquote>\n<hr>\n<h2>6 天通用课程路线图（Day 0 ~ Day 5）</h2>\n<div class=\"tbl-wrap\"><table><thead><tr><th class=\"col-nowrap\">天数</th><th>通用核心方法（迁移到一切工作）</th><th>贯穿案例实操（落地<a href=\"#sec-spec\" class=\"doc-link\" onclick=\"if(window.goDoc){goDoc('spec');return false;}\">业务目标</a>）</th></tr></thead><tbody><tr><td class=\"col-nowrap\"><strong><a href=\"#sec-day0\" class=\"doc-link\" onclick=\"if(window.goDoc){goDoc('day0');return false;}\">Day 0</a></strong></td><td><strong>0 基础 AI 扫盲 &amp; 桌面版首秀</strong><br>大白话搞懂 12 个核心名词与桌面端四大界面</td><td>建练习工作区，放入采购/销售/费用资料，让 AI 盘点并看懂轨迹视图</td></tr><tr><td class=\"col-nowrap\"><strong><a href=\"#sec-day1\" class=\"doc-link\" onclick=\"if(window.goDoc){goDoc('day1');return false;}\">Day 1</a></strong></td><td><strong>Agent 循环、笨区与上下文税</strong><br>理解“6 倍幂律”与两段式干净上下文工作法</td><td>会话 A 清洗出标准成本底稿 → 新会话 B 算单品毛利与建议报价</td></tr><tr><td class=\"col-nowrap\"><strong><a href=\"#sec-day2\" class=\"doc-link\" onclick=\"if(window.goDoc){goDoc('day2');return false;}\">Day 2</a></strong></td><td><strong>RePPIT 五步法、Spec 先行与 MCP</strong><br>按 L1~L4 复杂度选模式；先审 Spec 再开工</td><td>用 RePPIT + 通用 Spec 模板，拆解“表上有利润但身上没现金”</td></tr><tr><td class=\"col-nowrap\"><strong><a href=\"#sec-day3\" class=\"doc-link\" onclick=\"if(window.goDoc){goDoc('day3');return false;}\">Day 3</a></strong></td><td><strong>经验资产化：Rules、Skills 与 Creator Mode</strong><br>从历史纠偏挖矿，分离全局规范与专项 SOP</td><td>沉淀《工作区手册 <code>AGENTS.md</code>》+《成本与报价测算 <code>SKILL.md</code>》</td></tr><tr><td class=\"col-nowrap\"><strong><a href=\"#sec-day4\" class=\"doc-link\" onclick=\"if(window.goDoc){goDoc('day4');return false;}\">Day 4</a></strong></td><td><strong>Agent-Ready 环境与多视角审查</strong><br>12%→98% 小步验证原理、四象限与模型反转</td><td>整理杂乱单据目录，用独立会话/换模型做三视角核对与防漏算</td></tr><tr><td class=\"col-nowrap\"><strong><a href=\"#sec-day5\" class=\"doc-link\" onclick=\"if(window.goDoc){goDoc('day5');return false;}\">Day 5</a></strong></td><td><strong>多 Agent 团队与“在回路之上”</strong><br>4 种通用编排模式、自进化飞轮与人的定位</td><td>指挥 4 角色 Subagent 团队，自动产出《单品报价与现金流一页纸》</td></tr></tbody></table></div>", "text": "0 基础入门：基于 DeepSeek Harness 桌面版的通用 AI 原生协作实战教程 课程定位 ：本教程面向 完全零基础（不懂编程、没用过命令行） 的普通学习者，完整保留并提炼业界前沿的 整套通用 AI 工程方法论 ，以 DeepSeek Harness（DSH）桌面版 为实操底座，并选取一个真实高频的经营管理目标作为 贯穿全课程的唯一主案例 （见 业务目标规格书）。 学习策略（通用方法 + 真实靶子） ： 学方法 ：掌握一套可以迁移到 任何工作场景 （写报告、做调研、管项目、做运营、审合同、算经营账）的通用 AI 协作体系； 练实操 ：每天的【贯穿案例实操】都用这套通用方法，一步步打通“采购单 → 成本单 → 毛利报价 → 房租与现金流真相”这个真实目标。 --- 为什么选择 DeepSeek Harness 桌面版？ 1. 官方原生开源、数据敏感场景更安全 ：作为 DeepSeek 官方原生的桌面 Harness 开源工具，对比 WorkBuddy 等同类产品，本地工作区边界透明可控，不会过度收集你的个人信息，处理采购单、成本、报价及财务流水等敏感经营数据时更安心。 2. 免命令行，开箱即用 ：打开软件选中电脑里的某个文件夹（Workspace）就能开始干活。 3. 不只是聊天（ Model + Harness = Agent ） ：AI 能自己读文件、调工具、走循环、把成品写回硬盘。 4. 黑盒变透明（Trajectory 轨迹视图） ：像回放录像一样看清 AI 每一步读了什么、思考了什么、花了多少 Token，随时可回溯分支（Fork）。 5. 规则与技能沉淀（ AGENTS.md / SKILL.md / Creator Mode） ：把个人经验写进工作区文档，甚至在创造模式下用中文对话造出自己的小工具。 6. 原生多角色协作（Subagents） ：桌面端直接查看主会话和多个子智能体（Subagents）的分工轨迹与汇总结果。 安装与账号准备 ： DeepSeek Harness 桌面版下载 ： 用户注册、登录与充值入口 ： --- 6 天通用课程路线图（Day 0 ~ Day 5） 天数 通用核心方法（迁移到一切工作） 贯穿案例实操（落地业务目标） :--- :--- :--- Day 0 0 基础 AI 扫盲 & 桌面版首秀 <br 大白话搞懂 12 个核心名词与桌面端四大界面 建练习工作区，放入采购/销售/费用资料，让 AI 盘点并看懂轨迹视图 Day 1 Agent 循环、笨区与上下文税 <br 理解“6 倍幂律”与两段式干净上下文工作法 会话 A 清洗出标准成本底稿 → 新会话 B 算单品毛利与建议报价 Day 2 RePPIT 五步法、Spec 先行与 MCP <br 按 L1~L4 复杂度选模式；先审 Spec 再开工 用 RePPIT + 通用 Spec 模板，拆解“表上有利润但身上没现金” Day 3 经验资产化：Rules、Skills 与 Creator Mode <br 从历史纠偏挖矿，分离全局规范与专项 SOP 沉淀《工作区手册 AGENTS.md 》+《成本与报价测算 SKILL.md 》 Day 4 Agent-Ready 环境与多视角审查 <br 12%→98% 小步验证原理、四象限与模型反转 整理杂乱单据目录，用独立会话/换模型做三视角核对与防漏算 Day 5 多 Agent 团队与“在回路之上” <br 4 种通用编排模式、自进化飞轮与人的定位 指挥 4 角色 Subagent 团队，自动产出《单品报价与现金流一页纸》"}, {"id": "spec", "badge": "目标", "title": "业务目标规格书", "file": "业务目标规格书.md", "html": "<h1>业务目标规格书：小微经营“采购—成本—报价—现金流”智能分析与决策体系</h1>\n<blockquote><p>本文档定义了一套面向日常经营场景的结构化、可衡量业务目标规格（Spec），作为本教程贯穿全程的实战主案例与验收基准。</p></blockquote>\n<hr>\n<h2>一、核心业务问题</h2>\n<ol><li><strong>日常制单重复繁琐，缺乏经营复盘</strong>：采购单、成本单与销售登记长期依赖手工逐项维护，精力消耗在低价值重复操作中，难以形成常态化的经营分析。</li><li><strong>单品盈利与定价依据缺失</strong>：采购成本（进货价、运费、辅料与损耗等）未与销售单品打通核算，无法准确掌握各 SKU 的真实单位成本与当前毛利率，对外报价缺乏量化支撑。</li><li><strong>账面毛利与实际现金流脱节</strong>：销售总表仅反映“售价 − 货品成本”的毛利额，未纳入房租、水电、人工等固定费用摊销，也未区分权责发生与现金收付（客户回款、供应商付款及备货压资），容易出现“账面有利润、账上无结余”的管理盲区。</li></ol>\n<hr>\n<h2>二、总体目标（North Star Goal）</h2>\n<blockquote><p><strong>依托 DeepSeek Harness 桌面版，建立一套面向 0 基础经营者的标准化 AI 辅助工作流与多智能体协作体系：打通“采购单、成本单、销售总表、固定费用与供应商付款”四类台账，实现单品真实成本与毛利率透明化、按目标利润自动输出保本底线与建议报价、以及账面利润与实际现金流向清晰可溯，推动日常经营从经验驱动转向数据驱动。</strong></p></blockquote>\n<hr>\n<h2>三、三大核心子目标与验收标准</h2>\n<h3>子目标 1：减少手工重复，建立统一规范的经营资料底座</h3>\n<ul><li><strong>业务动作</strong>：将采购单、成本单、销售总表、房租与供应商付款流水按固定目录归档，并制定统一计算口径手册（<code>AGENTS.md</code>）。</li><li><strong>验收标准</strong>：<ul><li>新进采购单进入指定目录后，可通过预设技能（<code>SKILL.md</code>）快速整理为标准成本底稿，告别重复手工抄表；</li><li>关键口径书面明确（含税/不含税、运费/包材/损耗的分摊方式、最小销售单位换算规则）。</li></ul></li></ul>\n<h3>子目标 2：看清单品毛利率，建立科学报价模型</h3>\n<ul><li><strong>业务动作</strong>：打通“采购单 → 成本单 → 当前售价”，核算每个产品的真实单位总成本、单品毛利额与毛利率，并基于目标利润反推报价。</li><li><strong>验收标准</strong>：<ul><li>输出《单品成本与毛利红黑榜》，清晰区分<strong>高毛利核心款</strong>、<strong>微利跑量款</strong>与<strong>低毛利/亏损款</strong>；</li><li>对每个产品输出 <strong>3 档可执行报价</strong>：<code>保本底价（不亏钱最低线）</code>、<code>安全目标价（覆盖固定费用摊销）</code>、<code>理想利润报价</code>。</li></ul></li></ul>\n<h3>子目标 3：打通三层账目，实现利润与现金流去向透明</h3>\n<ul><li><strong>业务动作</strong>：将销售总表的“账面毛利”，与房租/水电/人工等固定开销、实际供应商付款流水及压货库存金额做三方对账。</li><li><strong>验收标准</strong>：<ul><li>每次经营复盘同步输出三层核心结果：<strong>① 销售账面毛利</strong> vs <strong>② 扣除固定费用后的真实经营净利</strong> vs <strong>③ 本期实际净现金流（明确资金流向：供应商货款/备货压资、旧欠款或固定支出）</strong>；</li><li>明确指出影响现金结余的主要因素，并给出下一周期可执行的控费、催款、备货或调价建议。</li></ul></li></ul>\n<hr>\n<h2>四、计算边界与风控红线</h2>\n<ol><li><strong>严禁猜测或补全数字</strong>：原始表格缺失采购价、数量、运费、期初余额或流水时，统一标记 <code>[待核实]</code>，不得估算凑平。</li><li><strong>公式显性可验算</strong>：所有毛利率与报价均须列出完整算式供人工复核（如：<code>毛利率 = (售价 - 单位总成本) / 售价</code>；<code>目标毛利报价 = 单位总成本 / (1 - 目标毛利率)</code>）。</li><li><strong>人守最终决策权</strong>：AI 仅负责数据归集、核算预警与方案建议；调价、停售亏损品、调整备货及大额付款决策由经营者本人最终拍板。</li></ol>", "text": "业务目标规格书：小微经营“采购—成本—报价—现金流”智能分析与决策体系 本文档定义了一套面向日常经营场景的结构化、可衡量业务目标规格（Spec），作为本教程贯穿全程的实战主案例与验收基准。 --- 一、核心业务问题 1. 日常制单重复繁琐，缺乏经营复盘 ：采购单、成本单与销售登记长期依赖手工逐项维护，精力消耗在低价值重复操作中，难以形成常态化的经营分析。 2. 单品盈利与定价依据缺失 ：采购成本（进货价、运费、辅料与损耗等）未与销售单品打通核算，无法准确掌握各 SKU 的真实单位成本与当前毛利率，对外报价缺乏量化支撑。 3. 账面毛利与实际现金流脱节 ：销售总表仅反映“售价 − 货品成本”的毛利额，未纳入房租、水电、人工等固定费用摊销，也未区分权责发生与现金收付（客户回款、供应商付款及备货压资），容易出现“账面有利润、账上无结余”的管理盲区。 --- 二、总体目标（North Star Goal） 依托 DeepSeek Harness 桌面版，建立一套面向 0 基础经营者的标准化 AI 辅助工作流与多智能体协作体系：打通“采购单、成本单、销售总表、固定费用与供应商付款”四类台账，实现单品真实成本与毛利率透明化、按目标利润自动输出保本底线与建议报价、以及账面利润与实际现金流向清晰可溯，推动日常经营从经验驱动转向数据驱动。 --- 三、三大核心子目标与验收标准 子目标 1：减少手工重复，建立统一规范的经营资料底座 业务动作 ：将采购单、成本单、销售总表、房租与供应商付款流水按固定目录归档，并制定统一计算口径手册（ AGENTS.md ）。 验收标准 ： 新进采购单进入指定目录后，可通过预设技能（ SKILL.md ）快速整理为标准成本底稿，告别重复手工抄表； 关键口径书面明确（含税/不含税、运费/包材/损耗的分摊方式、最小销售单位换算规则）。 子目标 2：看清单品毛利率，建立科学报价模型 业务动作 ：打通“采购单 → 成本单 → 当前售价”，核算每个产品的真实单位总成本、单品毛利额与毛利率，并基于目标利润反推报价。 验收标准 ： 输出《单品成本与毛利红黑榜》，清晰区分 高毛利核心款 、 微利跑量款 与 低毛利/亏损款 ； 对每个产品输出 3 档可执行报价 ： 保本底价（不亏钱最低线） 、 安全目标价（覆盖固定费用摊销） 、 理想利润报价 。 子目标 3：打通三层账目，实现利润与现金流去向透明 业务动作 ：将销售总表的“账面毛利”，与房租/水电/人工等固定开销、实际供应商付款流水及压货库存金额做三方对账。 验收标准 ： 每次经营复盘同步输出三层核心结果： ① 销售账面毛利 vs ② 扣除固定费用后的真实经营净利 vs ③ 本期实际净现金流（明确资金流向：供应商货款/备货压资、旧欠款或固定支出） ； 明确指出影响现金结余的主要因素，并给出下一周期可执行的控费、催款、备货或调价建议。 --- 四、计算边界与风控红线 1. 严禁猜测或补全数字 ：原始表格缺失采购价、数量、运费、期初余额或流水时，统一标记 待核实 ，不得估算凑平。 2. 公式显性可验算 ：所有毛利率与报价均须列出完整算式供人工复核（如： 毛利率 = (售价 - 单位总成本) / 售价 ； 目标毛利报价 = 单位总成本 / (1 - 目标毛利率) ）。 3. 人守最终决策权 ：AI 仅负责数据归集、核算预警与方案建议；调价、停售亏损品、调整备货及大额付款决策由经营者本人最终拍板。"}, {"id": "day0", "badge": "Day 0", "title": "0基础AI扫盲与桌面版初体验", "file": "Day0-零基础AI扫盲与DeepSeekHarness初体验.md", "html": "<h1>Day 0（零基础先修）：AI 基础扫盲与 DeepSeek Harness 桌面版初体验</h1>\n<blockquote><p><strong>面向人群</strong>：完全零基础、没学过编程、平时只偶尔用过网页版 AI 聊天的同学。</p>\n<p><strong>今日目标</strong>：用大白话搞懂 <strong>12 个必知 AI 核心名词</strong>，认识 <strong>DeepSeek Harness 桌面版</strong>，并用我们的贯穿实战目标（<a href=\"#sec-spec\" class=\"doc-link\" onclick=\"if(window.goDoc){goDoc('spec');return false;}\">业务目标规格书</a>）完成第一次“带本地文件夹干活”。</p></blockquote>\n<hr>\n<h2>一、先建立一个底层直觉：AI 到底是怎么工作的？</h2>\n<p>记住这一个生活比喻，后面所有概念全都能秒懂：</p>\n<blockquote><p><strong>大语言模型（LLM）就像一位“读过全人类几乎所有公开书籍，但今天刚入职、记忆桌面有限、且死要面子的超级实习生”。</strong></p></blockquote>\n<p>它有三个与生俱来的特点：</p>\n<ol><li><strong>靠“概率接龙”说话，不知道就爱瞎编（幻觉）</strong>：它不是在数据库里查死答案，而是算“前面说了这些字，后面接什么最像人话”。碰到你自己的内部信息时，如果不给它看原件，它就会一本正经地编造——这叫 <strong>幻觉（Hallucination）</strong>。</li><li><strong>记忆桌面有限（聊久了会忘事）</strong>：每次对话，你发的问题、上传的资料、之前的聊天历史全摆在一张固定大小的“办公桌”上，这张桌子叫 <strong>上下文窗口（Context Window）</strong>。桌子堆满，旧规则就会被挤掉。</li><li><strong>网页聊天是“隔着玻璃聊”，桌面底座给了它“手脚”</strong>：以前要你一格格复制贴进聊天框；而 <strong>DeepSeek Harness 桌面版</strong> 相当于给大脑配齐了文件夹权限、工具和工作台，让它真正成为能替你干活的 <strong>Agent（智能体）</strong>。</li></ol>\n<hr>\n<h2>二、0 基础必懂：12 个核心 AI 名词大白话词典</h2>\n<div class=\"tbl-wrap\"><table><thead><tr><th>名词</th><th>大白话翻译（生活比喻）</th><th>通用工作里的意义</th></tr></thead><tbody><tr><td><strong>LLM（大语言模型）</strong></td><td><strong>超级大脑本身</strong>（如 DeepSeek、Claude、GPT）</td><td>负责理解语义、逻辑推理和生成文字。</td></tr><tr><td><strong>Prompt（提示词）</strong></td><td><strong>你给 AI 派活时说的话 / 写的指令</strong></td><td>提示词越模糊，产出越像平庸套话。</td></tr><tr><td><strong>Token（词元）</strong></td><td><strong>AI 读字与计费的最小单位</strong>（1个汉字 ≈ 1.5~2 Token）</td><td>用来衡量“花了多少成本”和“桌面还剩多少空间”。</td></tr><tr><td><strong>Context Window（上下文窗口）</strong></td><td><strong>AI 面前那张“工作桌面”的大小</strong></td><td>你贴的话 + AI 读的文件 + 之前的回复全占桌面空间。</td></tr><tr><td><strong>Hallucination（幻觉）</strong></td><td>AI 不懂装懂、<strong>一本正经地编造事实或数字</strong></td><td>必须靠“给足真实资料 + 强制标注出处 + 独立审查”消除。</td></tr><tr><td><strong>System Prompt（系统指令）</strong></td><td><strong>贴在工位墙上的最高厂规</strong></td><td>设定角色、原则与绝对红线（比如“找不到依据绝不瞎猜”）。</td></tr><tr><td><strong>Tool Calling（工具调用）</strong></td><td>AI 自己<strong>伸手去翻文件夹、打开文档、搜索、保存文件</strong></td><td>让 AI 从“靠猜”变成“看真实证据干活”。</td></tr><tr><td><strong>Agent（智能体）</strong></td><td><strong>大脑 + 手脚 + 自主检查循环</strong></td><td>为了完成目标能自己连续操作好几步、边看结果边修正。</td></tr><tr><td><strong>Harness（运行底座）</strong></td><td><strong>把模型包装成可用工作台的“外壳系统”</strong></td><td>DeepSeek 的公式：<strong><code>Model + Harness = Agent</code></strong>。本课用的桌面版就是它。</td></tr><tr><td><strong>MCP（模型上下文协议）</strong></td><td><strong>AI 世界的“USB-C 通用接口”</strong></td><td>让桌面端像插 U 盘一样接上外部软件（云文档、表格、数据库等）。</td></tr><tr><td><strong>Skill（技能）</strong></td><td><strong>写进文档里的可复用“标准 SOP + 判断经验”</strong></td><td>把你最擅长的某套做事流程固化下来，随叫随用。</td></tr><tr><td><strong>Subagent（子智能体）</strong></td><td><strong>主 AI 临时派出去分头干活的“专职小帮手”</strong></td><td>隔离复杂工作流、避免主桌面被塞满（Day 5 重点用）。</td></tr></tbody></table></div>\n<hr>\n<h2>三、初识 DeepSeek Harness 桌面版（4 个关键区域）</h2>\n<p>零基础用户无需关心命令行，只要认识桌面版的 4 个核心概念：</p>\n<ol><li><strong>Workspace（工作区）</strong>：你电脑上的一个普通文件夹。选定后，AI 就有权限读写这里面的文件，同时不会乱碰你电脑其他隐私文件。</li><li><strong>主对话区</strong>：你用大白话给 AI 派活的聊天窗口。</li><li><strong>Trajectory View（轨迹视图 / 执行回放）</strong>：<strong>极其好用的“透视镜”！</strong> 可以一步步回放 AI 刚才到底调用了什么工具、打开了哪个文件、消耗了多少 Token、耗时几秒，还能从某一步 <strong>分支（Fork）</strong> 重来。</li><li><strong>Creator Mode（创造模式）与 Subagent 面板</strong>：分别用于“用中文对话定制桌面小工具/插件”和“同时指挥多个子智能体分头干活”。</li></ol>\n<hr>\n<h2>四、Day 0 贯穿案例实操：挂载工作区，首次盘点资料（20 分钟）</h2>\n<p>今天我们用 <a href=\"#sec-spec\" class=\"doc-link\" onclick=\"if(window.goDoc){goDoc('spec');return false;}\">业务目标规格书</a> 的场景作为首次练手（如果你平时做别的岗位，也可以顺手放进几份你自己的周报/项目文档对比体验）：</p>\n<h3>第 0 步：下载桌面版并完成账号充值</h3>\n<ol><li>下载并安装 <strong>DeepSeek Harness 桌面版</strong>：<a href=\"https://www.deepseek.com/harness/\" target=\"_blank\" rel=\"noopener\">https://www.deepseek.com/harness/</a></li><li>前往官方平台完成注册、登录与少量额度充值（用于模型调用计费）：<a href=\"https://platform.deepseek.com/usage\" target=\"_blank\" rel=\"noopener\">https://platform.deepseek.com/usage</a></li></ol>\n<h3>第 1 步：建一个练习文件夹</h3>\n<p>在电脑桌面新建文件夹 <strong><code>AI实战练习区</code></strong>，往里面放进近期真实资料（哪怕不完整也没关系）：</p>\n<ul><li>2~3 份采购单 / 进货单、1 份成本单、1 份销售总表、1 份房租及供应商付款记录。</li></ul>\n<h3>第 2 步：在桌面版运行第 1 次“工具型”任务</h3>\n<p>打开 <strong>DeepSeek Harness 桌面版</strong>，将 <strong>Workspace（工作区）</strong> 指向 <strong><code>AI实战练习区</code></strong>，发送以下通用盘点指令：</p>\n<div class=\"code-wrap\"><div class=\"code-bar\"><span class=\"code-lang\">text</span><button type=\"button\" class=\"copy-btn\" onclick=\"copyCode(this)\">复制内容</button></div><pre><code>你好，我是零基础用户，正在学习把 AI 当成能干活的智能体，而不是普通聊天工具。\n请查看当前工作区里的所有文件，逐一读取它们的大致结构与内容，并在文件夹里新建一个名为《00_资料盘点与缺口清单.md》的文件，记录：\n1. 工作区里一共发现了哪些文件，每份文件是什么类型、包含哪些关键字段/栏目；\n2. 结合我的目标（算清每个产品的真实毛利率与合理报价，并搞清楚为什么销售表看似有利润但现金都去了供应商和房租），目前还缺哪些关键数据或口径说明？\n注意：本轮只做盘点与提问，不要自行估算任何数字。</code></pre></div>\n<h3>第 3 步：打开 Trajectory 轨迹视图“看透幕后”</h3>\n<p>任务完成后：</p>\n<ol><li>切换到 <strong>Trajectory（轨迹视图）</strong>，亲眼看一次 AI 是如何连续调用“列目录 → 读文件 → 写文件”这几个工具的，顺便看一眼消耗了多少 <strong>Token</strong>；</li><li>打开你电脑上的 <strong><code>AI实战练习区</code></strong>，确认《00_资料盘点与缺口清单.md》已经实实在在生成在硬盘里。</li></ol>\n<hr>\n<h2>五、Day 0 通关自检</h2>\n<ul><li class=\"task-item\"><label><input type=\"checkbox\" data-ck=\"day0_chk_0\" onchange=\"toggleCheck(this)\"><span>我能用自己的话解释清楚 LLM、Token、上下文窗口、幻觉、Agent、Harness、MCP、Skill 和 Subagent。</span></label></li><li class=\"task-item\"><label><input type=\"checkbox\" data-ck=\"day0_chk_1\" onchange=\"toggleCheck(this)\"><span>我已经在 DeepSeek Harness 桌面版挂载了工作区，并在轨迹视图里看懂了 AI 是怎么“动用工具”的。</span></label></li></ul>\n<blockquote><p>明天进入 <strong><a href=\"#sec-day1\" class=\"doc-link\" onclick=\"if(window.goDoc){goDoc('day1');return false;}\">Day 1</a></strong>：为什么把一大堆资料直接扔进对话框会让 AI 越聊越笨？学会通用的“上下文工程与两段式工作法”！</p></blockquote>", "text": "Day 0（零基础先修）：AI 基础扫盲与 DeepSeek Harness 桌面版初体验 面向人群 ：完全零基础、没学过编程、平时只偶尔用过网页版 AI 聊天的同学。 今日目标 ：用大白话搞懂 12 个必知 AI 核心名词 ，认识 DeepSeek Harness 桌面版 ，并用我们的贯穿实战目标（业务目标规格书）完成第一次“带本地文件夹干活”。 --- 一、先建立一个底层直觉：AI 到底是怎么工作的？ 记住这一个生活比喻，后面所有概念全都能秒懂： 大语言模型（LLM）就像一位“读过全人类几乎所有公开书籍，但今天刚入职、记忆桌面有限、且死要面子的超级实习生”。 它有三个与生俱来的特点： 1. 靠“概率接龙”说话，不知道就爱瞎编（幻觉） ：它不是在数据库里查死答案，而是算“前面说了这些字，后面接什么最像人话”。碰到你自己的内部信息时，如果不给它看原件，它就会一本正经地编造——这叫 幻觉（Hallucination） 。 2. 记忆桌面有限（聊久了会忘事） ：每次对话，你发的问题、上传的资料、之前的聊天历史全摆在一张固定大小的“办公桌”上，这张桌子叫 上下文窗口（Context Window） 。桌子堆满，旧规则就会被挤掉。 3. 网页聊天是“隔着玻璃聊”，桌面底座给了它“手脚” ：以前要你一格格复制贴进聊天框；而 DeepSeek Harness 桌面版 相当于给大脑配齐了文件夹权限、工具和工作台，让它真正成为能替你干活的 Agent（智能体） 。 --- 二、0 基础必懂：12 个核心 AI 名词大白话词典 名词 大白话翻译（生活比喻） 通用工作里的意义 :--- :--- :--- LLM（大语言模型） 超级大脑本身 （如 DeepSeek、Claude、GPT） 负责理解语义、逻辑推理和生成文字。 Prompt（提示词） 你给 AI 派活时说的话 / 写的指令 提示词越模糊，产出越像平庸套话。 Token（词元） AI 读字与计费的最小单位 （1个汉字 ≈ 1.5~2 Token） 用来衡量“花了多少成本”和“桌面还剩多少空间”。 Context Window（上下文窗口） AI 面前那张“工作桌面”的大小 你贴的话 + AI 读的文件 + 之前的回复全占桌面空间。 Hallucination（幻觉） AI 不懂装懂、 一本正经地编造事实或数字 必须靠“给足真实资料 + 强制标注出处 + 独立审查”消除。 System Prompt（系统指令） 贴在工位墙上的最高厂规 设定角色、原则与绝对红线（比如“找不到依据绝不瞎猜”）。 Tool Calling（工具调用） AI 自己 伸手去翻文件夹、打开文档、搜索、保存文件 让 AI 从“靠猜”变成“看真实证据干活”。 Agent（智能体） 大脑 + 手脚 + 自主检查循环 为了完成目标能自己连续操作好几步、边看结果边修正。 Harness（运行底座） 把模型包装成可用工作台的“外壳系统” DeepSeek 的公式： Model + Harness = Agent 。本课用的桌面版就是它。 MCP（模型上下文协议） AI 世界的“USB-C 通用接口” 让桌面端像插 U 盘一样接上外部软件（云文档、表格、数据库等）。 Skill（技能） 写进文档里的可复用“标准 SOP + 判断经验” 把你最擅长的某套做事流程固化下来，随叫随用。 Subagent（子智能体） 主 AI 临时派出去分头干活的“专职小帮手” 隔离复杂工作流、避免主桌面被塞满（Day 5 重点用）。 --- 三、初识 DeepSeek Harness 桌面版（4 个关键区域） 零基础用户无需关心命令行，只要认识桌面版的 4 个核心概念： 1. Workspace（工作区） ：你电脑上的一个普通文件夹。选定后，AI 就有权限读写这里面的文件，同时不会乱碰你电脑其他隐私文件。 2. 主对话区 ：你用大白话给 AI 派活的聊天窗口。 3. Trajectory View（轨迹视图 / 执行回放） ： 极其好用的“透视镜”！ 可以一步步回放 AI 刚才到底调用了什么工具、打开了哪个文件、消耗了多少 Token、耗时几秒，还能从某一步 分支（Fork） 重来。 4. Creator Mode（创造模式）与 Subagent 面板 ：分别用于“用中文对话定制桌面小工具/插件”和“同时指挥多个子智能体分头干活”。 --- 四、Day 0 贯穿案例实操：挂载工作区，首次盘点资料（20 分钟） 今天我们用 业务目标规格书 的场景作为首次练手（如果你平时做别的岗位，也可以顺手放进几份你自己的周报/项目文档对比体验）： 第 0 步：下载桌面版并完成账号充值 1. 下载并安装 DeepSeek Harness 桌面版 ： 2. 前往官方平台完成注册、登录与少量额度充值（用于模型调用计费）： 第 1 步：建一个练习文件夹 在电脑桌面新建文件夹 AI实战练习区 ，往里面放进近期真实资料（哪怕不完整也没关系）： 2~3 份采购单 / 进货单、1 份成本单、1 份销售总表、1 份房租及供应商付款记录。 第 2 步：在桌面版运行第 1 次“工具型”任务 打开 DeepSeek Harness 桌面版 ，将 Workspace（工作区） 指向 AI实战练习区 ，发送以下通用盘点指令： text 你好，我是零基础用户，正在学习把 AI 当成能干活的智能体，而不是普通聊天工具。 请查看当前工作区里的所有文件，逐一读取它们的大致结构与内容，并在文件夹里新建一个名为《00_资料盘点与缺口清单.md》的文件，记录： 1. 工作区里一共发现了哪些文件，每份文件是什么类型、包含哪些关键字段/栏目； 2. 结合我的目标（算清每个产品的真实毛利率与合理报价，并搞清楚为什么销售表看似有利润但现金都去了供应商和房租），目前还缺哪些关键数据或口径说明？ 注意：本轮只做盘点与提问，不要自行估算任何数字。 第 3 步：打开 Trajectory 轨迹视图“看透幕后” 任务完成后： 1. 切换到 Trajectory（轨迹视图） ，亲眼看一次 AI 是如何连续调用“列目录 → 读文件 → 写文件”这几个工具的，顺便看一眼消耗了多少 Token ； 2. 打开你电脑上的 AI实战练习区 ，确认《00_资料盘点与缺口清单.md》已经实实在在生成在硬盘里。 --- 五、Day 0 通关自检 - 我能用自己的话解释清楚 LLM、Token、上下文窗口、幻觉、Agent、Harness、MCP、Skill 和 Subagent。 - 我已经在 DeepSeek Harness 桌面版挂载了工作区，并在轨迹视图里看懂了 AI 是怎么“动用工具”的。 明天进入 Day 1 ：为什么把一大堆资料直接扔进对话框会让 AI 越聊越笨？学会通用的“上下文工程与两段式工作法”！"}, {"id": "day1", "badge": "Day 1", "title": "跨越Chat边界与上下文工程", "file": "Day1-从Chat到Agent循环.md", "html": "<h1>Day 1：跨越 Chat 边界 —— 理解 Agent 循环与“上下文工程”</h1>\n<blockquote><p><strong>通用核心能力</strong>：彻底区分“Chat 聊天”和“Agent 循环”，掌握 <strong>“Dumb Zone（笨区）”</strong>、<strong>“上下文税（Context Tax）”</strong> 与 <strong>“阶段性干净上下文工作法”</strong>——这套方法适用于写长报告、做行业研究、做数据核算等一切复杂任务。</p>\n<p><strong>使用底座</strong>：DeepSeek Harness 桌面版（<strong>Trajectory 轨迹视图</strong> + <strong>会话分支 Fork / 新建会话</strong>）</p></blockquote>\n<hr>\n<h2>一、通用原理：从“Chat 思维”到“Agent 循环 + 上下文工程”</h2>\n<h3>1. Chat 与 Agent 的本质区别</h3>\n<ul><li><strong>Chat 模式</strong>：<code>人问一句 → AI 凭模糊印象猜一句</code>（靠人肉不断复制粘贴、补救纠偏）。</li><li><strong>Agent 模式</strong>：AI 在底座（Harness）中自己跑一个闭环：</li></ul>\n<div class=\"code-wrap\"><div class=\"code-bar\"><span class=\"code-lang\">文本 / 指令</span><button type=\"button\" class=\"copy-btn\" onclick=\"copyCode(this)\">复制内容</button></div><pre><code>  接收目标 → 思考 → 调用工具（读文件/检索/核对）→ 观察真实反馈 → 自我修正 → 循环直到达标</code></pre></div>\n<h3>2. 为什么对话一长，AI 就会变笨还费钱？</h3>\n<p>很多人以为“窗口大就能把所有背景、几十个文件、几十轮修改全塞在一起”，但理论模型与 28 万次真实 API 调用的实证数据揭示了两大陷阱：</p>\n<ol><li><strong>“Dumb Zone（笨区）”效应</strong> 只有工作桌面（上下文窗口）前 <strong>1/2 ~ 3/4 属于“聪明区”</strong>。一旦桌面被几十轮闲聊、试错报错和无关文本填满，模型就会掉进“笨区”——注意力严重分散，忘记最早设定的硬性要求，开始看串行、丢细节。</li><li><strong>“上下文税（Context Tax）”的 6 倍幂律</strong><ul><li>每调用一次工具或发一次消息，AI 都要把桌面上的<strong>全部历史记录从头重读一遍</strong>；</li><li>实证数据表明：<strong>上下文规模每翻一倍，Token 消耗约暴涨 6 倍</strong>（幂指数 2.55）；</li><li>当窗口扩大到 64 万 Token 时，AI 每一步真正引用到的有用内容依然只有约 <strong>8,000 Token（仅占 2.5%）</strong>，其余 97.5% 全是又贵又干扰判断的垃圾噪音！</li><li>即使强行把长对话“压缩摘要（Compaction）”，也会损失 99% 原始细节，导致随后 30 步里人的纠偏率飙升 <strong>2.37 倍</strong>。</li></ul></li></ol>\n<hr>\n<h2>二、通用的“干净上下文”四大黄金工作法（全场景通用）</h2>\n<p>无论你是写方案、做市场调研还是整理经营账目，永远遵守这 4 条原则：</p>\n<ol><li><strong>上下文工程 &gt; 提示词润色</strong>：AI 答非所问，通常不是你“语气不够客气”，而是桌面太乱、缺关键证据或被历史错误误导了。</li><li><strong>一阶段一会话（两段式/多段式落盘法）</strong>：<ul><li><strong>会话 A（只做信息抽取与事实整理）</strong>：让 AI 读完一堆原始杂料，提炼成一份精炼干净的《事实底稿.md》存盘，<strong>关闭会话 A</strong>。</li><li><strong>会话 B（新开空白窗口，只做分析与创作）</strong>：只把《事实底稿.md》放进新桌面，让 AI 在 ~2~3 万 Token 的清醒状态专心出成果。</li></ul></li><li><strong>按需读取，不一次性塞满</strong>：让 AI 先看文件名或目录大纲，用到哪份读哪份。</li><li><strong>用 Trajectory 的 Fork（分支）替代原地死磕</strong>：如果在桌面版某一步聊歪了，不要继续往下骂它纠缠——打开 <strong>Trajectory 轨迹视图</strong>，回到还没走歪的那一步直接 <strong>Fork（分支）</strong>，把后面的错误历史干净甩掉！</li></ol>\n<hr>\n<h2>三、Day 1 贯穿案例实操：把“浑浑噩噩算单”变成两段式干净工作流（30 分钟）</h2>\n<p>今天把刚才的通用方法，直接用在我们的目标（<a href=\"#sec-spec\" class=\"doc-link\" onclick=\"if(window.goDoc){goDoc('spec');return false;}\">业务目标规格书</a>）中解决“单据琐碎、总算串行、不知产品毛利和报价”的痛点：</p>\n<h3>第 1 步：开会话 A —— 只做数据清洗与单位成本归集（15 分钟）</h3>\n<p>在 DeepSeek Harness 桌面版新建会话，发送：</p>\n<div class=\"code-wrap\"><div class=\"code-bar\"><span class=\"code-lang\">text</span><button type=\"button\" class=\"copy-btn\" onclick=\"copyCode(this)\">复制内容</button></div><pre><code>本轮会话【只做原始单据清洗与取证】，不要算销售总表，也不要急着给经营建议。\n请读取工作区里的采购单和成本单，整理并保存为《01_标准单品成本底稿.md》，输出表格包含：\n| 产品名称 | 最小销售单位 | 采购单价 | 分摊运费与包装损耗 | 单位总成本 | 依据文件名 |\n\n约束：\n1. 若采购大单位（箱/件）和销售单位（个/斤）不同，写清换算比例；文件没写换算的标 [待确认换算]，严禁估算。\n2. 缺运费或损耗记录的标 [待核实]。</code></pre></div>\n<p>完成后，人工扫一眼《01_标准单品成本底稿.md》，把标 <code>[待确认]</code> 的地方补全（这一步就把所有琐碎原件消化完毕了）。</p>\n<h3>第 2 步：新开空白会话 B —— 干净桌面算单品毛利与报价（15 分钟）</h3>\n<p>关掉会话 A（把杂乱的采购单过程留在历史里），<strong>新开一个干净会话</strong>，发送：</p>\n<div class=\"code-wrap\"><div class=\"code-bar\"><span class=\"code-lang\">text</span><button type=\"button\" class=\"copy-btn\" onclick=\"copyCode(this)\">复制内容</button></div><pre><code>请只读取《01_标准单品成本底稿.md》和销售表里的产品售价（无需重读原始零碎采购单）。\n请完成单品毛利率与建议报价分析，保存为《02_单品毛利与报价分析.md》：\n1. 计算每个产品的：单品毛利额 = 售价 - 单位总成本；当前毛利率 = 毛利额 / 售价 × 100%，按毛利率从低到高排序；\n2. 用公式【建议报价 = 单位总成本 / (1 - 目标毛利率)】，分别为每个产品算出：保本底价（0%）、25%毛利参考价、35%毛利参考价，并与当前售价对比标注调价建议。</code></pre></div>\n<blockquote><p><strong>举一反三（通用迁移）</strong>：以后你写任何长报告、竞品分析或项目总结，都可以复用完全一样的节奏——<strong>会话 A 专门从长资料抽《证据底稿.md》，新开会话 B 只看底稿出成品</strong>，准确率立刻翻倍、Token 费用大降。</p></blockquote>\n<hr>\n<h2>四、Day 1 通关自检</h2>\n<ul><li class=\"task-item\"><label><input type=\"checkbox\" data-ck=\"day1_chk_0\" onchange=\"toggleCheck(this)\"><span>我能讲清 Agent 循环、Dumb Zone（笨区）和“上下文每翻倍、成本涨 6 倍”的道理。</span></label></li><li class=\"task-item\"><label><input type=\"checkbox\" data-ck=\"day1_chk_1\" onchange=\"toggleCheck(this)\"><span>我掌握了“阶段性落盘 + 新开干净窗口”和用 Trajectory Fork 甩掉错误历史的通用方法。</span></label></li><li class=\"task-item\"><label><input type=\"checkbox\" data-ck=\"day1_chk_2\" onchange=\"toggleCheck(this)\"><span>我已经通过两段式流程，拿到了清晰准确的第一版《单品毛利与报价分析.md》。</span></label></li></ul>", "text": "Day 1：跨越 Chat 边界 —— 理解 Agent 循环与“上下文工程” 通用核心能力 ：彻底区分“Chat 聊天”和“Agent 循环”，掌握 “Dumb Zone（笨区）” 、 “上下文税（Context Tax）” 与 “阶段性干净上下文工作法” ——这套方法适用于写长报告、做行业研究、做数据核算等一切复杂任务。 使用底座 ：DeepSeek Harness 桌面版（ Trajectory 轨迹视图 + 会话分支 Fork / 新建会话 ） --- 一、通用原理：从“Chat 思维”到“Agent 循环 + 上下文工程” 1. Chat 与 Agent 的本质区别 Chat 模式 ： 人问一句 → AI 凭模糊印象猜一句 （靠人肉不断复制粘贴、补救纠偏）。 Agent 模式 ：AI 在底座（Harness）中自己跑一个闭环： 接收目标 → 思考 → 调用工具（读文件/检索/核对）→ 观察真实反馈 → 自我修正 → 循环直到达标 2. 为什么对话一长，AI 就会变笨还费钱？ 很多人以为“窗口大就能把所有背景、几十个文件、几十轮修改全塞在一起”，但理论模型与 28 万次真实 API 调用的实证数据揭示了两大陷阱： 1. “Dumb Zone（笨区）”效应 只有工作桌面（上下文窗口）前 1/2 ~ 3/4 属于“聪明区” 。一旦桌面被几十轮闲聊、试错报错和无关文本填满，模型就会掉进“笨区”——注意力严重分散，忘记最早设定的硬性要求，开始看串行、丢细节。 2. “上下文税（Context Tax）”的 6 倍幂律 每调用一次工具或发一次消息，AI 都要把桌面上的 全部历史记录从头重读一遍 ； 实证数据表明： 上下文规模每翻一倍，Token 消耗约暴涨 6 倍 （幂指数 2.55）； 当窗口扩大到 64 万 Token 时，AI 每一步真正引用到的有用内容依然只有约 8,000 Token（仅占 2.5%） ，其余 97.5% 全是又贵又干扰判断的垃圾噪音！ 即使强行把长对话“压缩摘要（Compaction）”，也会损失 99% 原始细节，导致随后 30 步里人的纠偏率飙升 2.37 倍 。 --- 二、通用的“干净上下文”四大黄金工作法（全场景通用） 无论你是写方案、做市场调研还是整理经营账目，永远遵守这 4 条原则： 1. 上下文工程 提示词润色 ：AI 答非所问，通常不是你“语气不够客气”，而是桌面太乱、缺关键证据或被历史错误误导了。 2. 一阶段一会话（两段式/多段式落盘法） ： 会话 A（只做信息抽取与事实整理） ：让 AI 读完一堆原始杂料，提炼成一份精炼干净的《事实底稿.md》存盘， 关闭会话 A 。 会话 B（新开空白窗口，只做分析与创作） ：只把《事实底稿.md》放进新桌面，让 AI 在 ~2~3 万 Token 的清醒状态专心出成果。 3. 按需读取，不一次性塞满 ：让 AI 先看文件名或目录大纲，用到哪份读哪份。 4. 用 Trajectory 的 Fork（分支）替代原地死磕 ：如果在桌面版某一步聊歪了，不要继续往下骂它纠缠——打开 Trajectory 轨迹视图 ，回到还没走歪的那一步直接 Fork（分支） ，把后面的错误历史干净甩掉！ --- 三、Day 1 贯穿案例实操：把“浑浑噩噩算单”变成两段式干净工作流（30 分钟） 今天把刚才的通用方法，直接用在我们的目标（业务目标规格书）中解决“单据琐碎、总算串行、不知产品毛利和报价”的痛点： 第 1 步：开会话 A —— 只做数据清洗与单位成本归集（15 分钟） 在 DeepSeek Harness 桌面版新建会话，发送： text 本轮会话【只做原始单据清洗与取证】，不要算销售总表，也不要急着给经营建议。 请读取工作区里的采购单和成本单，整理并保存为《01_标准单品成本底稿.md》，输出表格包含： 产品名称 最小销售单位 采购单价 分摊运费与包装损耗 单位总成本 依据文件名 约束： 1. 若采购大单位（箱/件）和销售单位（个/斤）不同，写清换算比例；文件没写换算的标 待确认换算 ，严禁估算。 2. 缺运费或损耗记录的标 待核实 。 完成后，人工扫一眼《01_标准单品成本底稿.md》，把标 待确认 的地方补全（这一步就把所有琐碎原件消化完毕了）。 第 2 步：新开空白会话 B —— 干净桌面算单品毛利与报价（15 分钟） 关掉会话 A（把杂乱的采购单过程留在历史里）， 新开一个干净会话 ，发送： text 请只读取《01_标准单品成本底稿.md》和销售表里的产品售价（无需重读原始零碎采购单）。 请完成单品毛利率与建议报价分析，保存为《02_单品毛利与报价分析.md》： 1. 计算每个产品的：单品毛利额 = 售价 - 单位总成本；当前毛利率 = 毛利额 / 售价 × 100%，按毛利率从低到高排序； 2. 用公式【建议报价 = 单位总成本 / (1 - 目标毛利率)】，分别为每个产品算出：保本底价（0%）、25%毛利参考价、35%毛利参考价，并与当前售价对比标注调价建议。 举一反三（通用迁移） ：以后你写任何长报告、竞品分析或项目总结，都可以复用完全一样的节奏—— 会话 A 专门从长资料抽《证据底稿.md》，新开会话 B 只看底稿出成品 ，准确率立刻翻倍、Token 费用大降。 --- 四、Day 1 通关自检 - 我能讲清 Agent 循环、Dumb Zone（笨区）和“上下文每翻倍、成本涨 6 倍”的道理。 - 我掌握了“阶段性落盘 + 新开干净窗口”和用 Trajectory Fork 甩掉错误历史的通用方法。 - 我已经通过两段式流程，拿到了清晰准确的第一版《单品毛利与报价分析.md》。"}, {"id": "day2", "badge": "Day 2", "title": "RePPIT工作流、Spec与MCP", "file": "Day2-RePPIT与Spec驱动工作流.md", "html": "<h1>Day 2：从随意提问到规范交付 —— RePPIT 工作流、Spec 与 MCP</h1>\n<blockquote><p><strong>通用核心能力</strong>：告别“想到哪问到哪”的 Vibe Working（盲目瞎聊），掌握生产级通用的 <strong>RePPIT 五步工作流</strong>、<strong>L1~L4 任务复杂度分级</strong>、<strong>1 页 Spec（规格书）模板</strong>，以及 <strong>MCP 外部工具接入哲学</strong>。</p>\n<p><strong>使用底座</strong>：DeepSeek Harness 桌面版（<strong>Spec 先审后干</strong> + <strong>MCP 客户端概念</strong>）</p></blockquote>\n<hr>\n<h2>一、通用原理：为什么需要 RePPIT 与 Spec 先行？</h2>\n<p>直接丢一句“帮我做个好方案”给 AI，得到的一定是看似华丽实则空洞的 <strong>AI Slop（AI 垃圾）</strong>——因为你的真实约束、受众和验收标准全没说出来。</p>\n<p>课程提出了一套适合所有复杂工作的通用骨架——<strong>RePPIT 五步法</strong>：</p>\n<div class=\"code-wrap\"><div class=\"code-bar\"><span class=\"code-lang\">文本 / 指令</span><button type=\"button\" class=\"copy-btn\" onclick=\"copyCode(this)\">复制内容</button></div><pre><code>[R] Research（调研）   ──▶ 只读背景与资料，摸清现状与缺口，落盘《调研备忘录》\n        │\n[P] Propose（提议）    ──▶ 要求 AI 提出 2~3 套不同思路与取舍对比，由人拍板选 1 套\n        │\n[P] Plan（定规格 Spec）──▶ 写出 1 页《任务规格书（Spec）》（含边界与验收标准），人亲手改定！\n        │\n[I] Implement（实施）  ──▶ 新开干净会话，严格按批准后的 Spec 分步产出正文/结果\n        │\n[T] Test（验收）       ──▶ 对照 Spec 里的验收清单逐条自检与修补</code></pre></div>\n<blockquote><p><strong>核心杠杆率</strong>：在 <strong>Spec 里改一行字</strong>（明确“这个不做、那个按什么口径算”），只需要 30 秒；等 AI 写完 5000 字再返工重写，要花 30 分钟。<strong>复杂任务：不审 Spec，不开工。</strong></p></blockquote>\n<hr>\n<h2>二、通用任务复杂度分级（别拿大炮打蚊子）</h2>\n<div class=\"tbl-wrap\"><table><thead><tr><th class=\"col-nowrap\">级别</th><th>通用判断标准</th><th>适用场景举例</th><th>对应 AI 用法</th></tr></thead><tbody><tr><td class=\"col-nowrap\"><strong>L1</strong></td><td>1 步直达、几乎无风险</td><td>改写邮件语气、翻译一段话、发催款通知</td><td><strong>直接对话（Simple Prompt）</strong></td></tr><tr><td class=\"col-nowrap\"><strong>L2</strong></td><td>目标明确、结构简单</td><td>周报、短会纪要、单张采购单核对</td><td><strong>先列提纲（Make a Plan）</strong>：确认 3~5 条提纲再生成</td></tr><tr><td class=\"col-nowrap\"><strong>L3</strong></td><td>跨多份材料、口径复杂</td><td>经营利润与现金流诊断、竞品专题、活动全案</td><td><strong>完整 RePPIT</strong>：调研落盘 → 选方案 → 审 Spec → 干净窗口执行</td></tr><tr><td class=\"col-nowrap\"><strong>L4</strong></td><td>超大型跨领域项目</td><td>年度战略白皮书、大型标书、全公司流程重构</td><td><strong><code>(调研 → 计划) × N</code></strong>：拆成多个子模块文档接力</td></tr></tbody></table></div>\n<hr>\n<h2>三、通用工具哲学：用 MCP 给桌面端装上“USB-C 接口”</h2>\n<p>如果每次都要手动导出表格、复制文件太麻烦，现代 AI 系统靠 <strong>MCP（Model Context Protocol）</strong> 把外部软件（云盘、飞书/Notion 文档、数据库、邮件、浏览器）标准化接入进来。DeepSeek Harness 桌面版原生内置了 MCP 客户端支持（在轨迹视图里以 <code>mcp__工具名__动作名</code> 显示）。</p>\n<p>不管未来你接什么业务软件，记住课程总结的两条<strong>通用选型与设计原则</strong>：</p>\n<ol><li><strong>按“业务结果”设计工具，不按“零碎动作”</strong>：宁要一个“按月份拉取全部已付款流水汇总”的高层工具，也不要让 AI 自己去调 8 个零碎接口拼数据。</li><li><strong>工具宁精勿滥（避免撑爆上下文）</strong>：用不上的外部工具就关掉，只留当前工作需要的工具；工具太多时，采用“先搜索工具、再按需执行”的模式节省 90% 的上下文占用。</li></ol>\n<hr>\n<h2>四、通用资产：可直接复用的《标准任务 Spec 模板》</h2>\n<p>做任何 L3/L4 任务（写产品需求、做行业研究、写活动方案、或做财务诊断），都先让 AI 填好这份通用 Spec，<strong>你改完确认再执行</strong>：</p>\n<div class=\"code-wrap\"><div class=\"code-bar\"><span class=\"code-lang\">markdown</span><button type=\"button\" class=\"copy-btn\" onclick=\"copyCode(this)\">复制内容</button></div><pre><code># 任务规格说明书（Spec）：[任务名称]\n\n## 1. 背景与核心目标（Why &amp; What）\n- 为什么要做这件事 / 要解什么核心疑问：\n- 交付给谁看（受众画像与最关心的结论）：\n- 成功标准（用一句话描述“拿到手什么样才算合格”）：\n\n## 2. 边界与明确“不做”的内容（Out of Scope）\n- 本次明确**不写/不做**的内容（防止 AI 凑字数写空话）：\n- 硬性约束（数据口径、时间范围、禁止编造规则）：\n\n## 3. 输入材料清单（Inputs）\n- 必读工作区文件：\n- 已知缺失但暂不补充的字段（遇到时如何标记）：\n\n## 4. 执行步骤与交付结构（Plan）\n- Step 1：\n- Step 2：\n- Step 3：\n\n## 5. 验收标准（Test / Acceptance Criteria）\n- [ ] 标准 1：\n- [ ] 标准 2：\n- [ ] 标准 3：</code></pre></div>\n<hr>\n<h2>五、Day 2 贯穿案例实操：用 RePPIT 查清“账面有利润、身上没钱”（45 分钟）</h2>\n<p>把上面的<strong>通用 Spec 模板</strong>和 <strong>RePPIT</strong> 流程，精准打到 <a href=\"#sec-spec\" class=\"doc-link\" onclick=\"if(window.goDoc){goDoc('spec');return false;}\">业务目标规格书</a> 的第二个核心难题上——搞清销售总表、房租固定费用和供应商付款流水之间的去向缺口：</p>\n<ol><li><strong>R — Research（10 分钟）</strong>： 新建会话 1，让 AI 只读取工作区里的“销售总表、房租/水电/人工固定费用表、供应商付款流水”，产出 <strong><code>《03_收支与现金去向摸底备忘录.md》</code></strong>，只列清进出项大类和缺口（比如有没有记期初余额、有没有记压货库存），<strong>不准下结论</strong>。</li><li><strong>P — Propose（5 分钟）</strong>： 让 AI 基于备忘录给出 <strong>2 种诊断拆解思路</strong>（例如：思路 A“从三层利润漏斗拆：销售毛利 → 扣房租人工后净利 → 实际现金流”；思路 B“重点排查供应商备货压资与赊账回款周期”），你决定“两条主线合并拆解”。</li><li><strong>P — Plan / Spec（10 分钟）</strong>： 让 AI 套用第 4 节的《通用 Spec 模板》，生成 <strong><code>Spec_利润与现金流诊断.md</code></strong>，在其中明确写出： <strong>你亲自打开 <code>Spec_利润与现金流诊断.md</code> 检查修改第 2 节和第 5 节后批准。</strong><ul><li><em>执行步骤</em>：① 算销售毛利；② 扣房租水电人工算真实经营净利；③ 对比“卖出的货成本”与“实际付给供应商的钱”，看钱是不是压在备货/还旧账里了，算出最后口袋净余钱；④ 算出“每 100 元销售额里有多少元要去交房租和杂费”。</li><li><em>验收标准</em>：所有加减乘除可按计算器验算；缺期初余额时严禁编造，直接写 <code>[缺期初余额，仅算本期净流入流出]</code>。</li></ul></li><li><strong>I + T — 新开干净窗口执行并验算（20 分钟）</strong>： <strong>新开会话 2</strong>，只让它读取《摸底备忘录》、《标准单品成本底稿》和定稿后的《Spec》，产出 <strong><code>《04_利润与现金流诊断报告.md》</code></strong>，并要求它最后对照 Spec 逐条验算总数是否闭环！</li></ol>\n<hr>\n<h2>六、Day 2 通关自检</h2>\n<ul><li class=\"task-item\"><label><input type=\"checkbox\" data-ck=\"day2_chk_0\" onchange=\"toggleCheck(this)\"><span>我掌握了通用的 RePPIT 五步法，且手头留好了《标准任务 Spec 模板》可用于今后任何复杂工作。</span></label></li><li class=\"task-item\"><label><input type=\"checkbox\" data-ck=\"day2_chk_1\" onchange=\"toggleCheck(this)\"><span>我能根据 L1~L4 判断什么时候该直接对话，什么时候必须先写 Spec。</span></label></li><li class=\"task-item\"><label><input type=\"checkbox\" data-ck=\"day2_chk_2\" onchange=\"toggleCheck(this)\"><span>我通过实操跑通了一套“Spec 驱动分析”，第一次清楚看到了销售表账面毛利、扣房租净利和实际现金流之间的真实差额。</span></label></li></ul>", "text": "Day 2：从随意提问到规范交付 —— RePPIT 工作流、Spec 与 MCP 通用核心能力 ：告别“想到哪问到哪”的 Vibe Working（盲目瞎聊），掌握生产级通用的 RePPIT 五步工作流 、 L1~L4 任务复杂度分级 、 1 页 Spec（规格书）模板 ，以及 MCP 外部工具接入哲学 。 使用底座 ：DeepSeek Harness 桌面版（ Spec 先审后干 + MCP 客户端概念 ） --- 一、通用原理：为什么需要 RePPIT 与 Spec 先行？ 直接丢一句“帮我做个好方案”给 AI，得到的一定是看似华丽实则空洞的 AI Slop（AI 垃圾） ——因为你的真实约束、受众和验收标准全没说出来。 课程提出了一套适合所有复杂工作的通用骨架—— RePPIT 五步法 ： R Research（调研） ──▶ 只读背景与资料，摸清现状与缺口，落盘《调研备忘录》 │ P Propose（提议） ──▶ 要求 AI 提出 2~3 套不同思路与取舍对比，由人拍板选 1 套 │ P Plan（定规格 Spec）──▶ 写出 1 页《任务规格书（Spec）》（含边界与验收标准），人亲手改定！ │ I Implement（实施） ──▶ 新开干净会话，严格按批准后的 Spec 分步产出正文/结果 │ T Test（验收） ──▶ 对照 Spec 里的验收清单逐条自检与修补 核心杠杆率 ：在 Spec 里改一行字 （明确“这个不做、那个按什么口径算”），只需要 30 秒；等 AI 写完 5000 字再返工重写，要花 30 分钟。 复杂任务：不审 Spec，不开工。 --- 二、通用任务复杂度分级（别拿大炮打蚊子） 级别 通用判断标准 适用场景举例 对应 AI 用法 :--- :--- :--- :--- L1 1 步直达、几乎无风险 改写邮件语气、翻译一段话、发催款通知 直接对话（Simple Prompt） L2 目标明确、结构简单 周报、短会纪要、单张采购单核对 先列提纲（Make a Plan） ：确认 3~5 条提纲再生成 L3 跨多份材料、口径复杂 经营利润与现金流诊断、竞品专题、活动全案 完整 RePPIT ：调研落盘 → 选方案 → 审 Spec → 干净窗口执行 L4 超大型跨领域项目 年度战略白皮书、大型标书、全公司流程重构 (调研 → 计划) × N ：拆成多个子模块文档接力 --- 三、通用工具哲学：用 MCP 给桌面端装上“USB-C 接口” 如果每次都要手动导出表格、复制文件太麻烦，现代 AI 系统靠 MCP（Model Context Protocol） 把外部软件（云盘、飞书/Notion 文档、数据库、邮件、浏览器）标准化接入进来。DeepSeek Harness 桌面版原生内置了 MCP 客户端支持（在轨迹视图里以 mcp__工具名__动作名 显示）。 不管未来你接什么业务软件，记住课程总结的两条 通用选型与设计原则 ： 1. 按“业务结果”设计工具，不按“零碎动作” ：宁要一个“按月份拉取全部已付款流水汇总”的高层工具，也不要让 AI 自己去调 8 个零碎接口拼数据。 2. 工具宁精勿滥（避免撑爆上下文） ：用不上的外部工具就关掉，只留当前工作需要的工具；工具太多时，采用“先搜索工具、再按需执行”的模式节省 90% 的上下文占用。 --- 四、通用资产：可直接复用的《标准任务 Spec 模板》 做任何 L3/L4 任务（写产品需求、做行业研究、写活动方案、或做财务诊断），都先让 AI 填好这份通用 Spec， 你改完确认再执行 ： markdown 任务规格说明书（Spec）： 任务名称 1. 背景与核心目标（Why & What） - 为什么要做这件事 / 要解什么核心疑问： - 交付给谁看（受众画像与最关心的结论）： - 成功标准（用一句话描述“拿到手什么样才算合格”）： 2. 边界与明确“不做”的内容（Out of Scope） - 本次明确 不写/不做 的内容（防止 AI 凑字数写空话）： - 硬性约束（数据口径、时间范围、禁止编造规则）： 3. 输入材料清单（Inputs） - 必读工作区文件： - 已知缺失但暂不补充的字段（遇到时如何标记）： 4. 执行步骤与交付结构（Plan） - Step 1： - Step 2： - Step 3： 5. 验收标准（Test / Acceptance Criteria） - 标准 1： - 标准 2： - 标准 3： --- 五、Day 2 贯穿案例实操：用 RePPIT 查清“账面有利润、身上没钱”（45 分钟） 把上面的 通用 Spec 模板 和 RePPIT 流程，精准打到 业务目标规格书 的第二个核心难题上——搞清销售总表、房租固定费用和供应商付款流水之间的去向缺口： 1. R — Research（10 分钟） ： 新建会话 1，让 AI 只读取工作区里的“销售总表、房租/水电/人工固定费用表、供应商付款流水”，产出 《03_收支与现金去向摸底备忘录.md》 ，只列清进出项大类和缺口（比如有没有记期初余额、有没有记压货库存）， 不准下结论 。 2. P — Propose（5 分钟） ： 让 AI 基于备忘录给出 2 种诊断拆解思路 （例如：思路 A“从三层利润漏斗拆：销售毛利 → 扣房租人工后净利 → 实际现金流”；思路 B“重点排查供应商备货压资与赊账回款周期”），你决定“两条主线合并拆解”。 3. P — Plan / Spec（10 分钟） ： 让 AI 套用第 4 节的《通用 Spec 模板》，生成 Spec_利润与现金流诊断.md ，在其中明确写出： 执行步骤 ：① 算销售毛利；② 扣房租水电人工算真实经营净利；③ 对比“卖出的货成本”与“实际付给供应商的钱”，看钱是不是压在备货/还旧账里了，算出最后口袋净余钱；④ 算出“每 100 元销售额里有多少元要去交房租和杂费”。 验收标准 ：所有加减乘除可按计算器验算；缺期初余额时严禁编造，直接写 缺期初余额，仅算本期净流入流出 。 你亲自打开 Spec_利润与现金流诊断.md 检查修改第 2 节和第 5 节后批准。 4. I + T — 新开干净窗口执行并验算（20 分钟） ： 新开会话 2 ，只让它读取《摸底备忘录》、《标准单品成本底稿》和定稿后的《Spec》，产出 《04_利润与现金流诊断报告.md》 ，并要求它最后对照 Spec 逐条验算总数是否闭环！ --- 六、Day 2 通关自检 - 我掌握了通用的 RePPIT 五步法，且手头留好了《标准任务 Spec 模板》可用于今后任何复杂工作。 - 我能根据 L1~L4 判断什么时候该直接对话，什么时候必须先写 Spec。 - 我通过实操跑通了一套“Spec 驱动分析”，第一次清楚看到了销售表账面毛利、扣房租净利和实际现金流之间的真实差额。"}, {"id": "day3", "badge": "Day 3", "title": "经验资产化：AGENTS.md与Skills", "file": "Day3-Skill沉淀与行为护栏.md", "html": "<h1>Day 3：把经验固化成资产 —— AGENTS.md、Skills 与 Creator Mode</h1>\n<blockquote><p><strong>通用核心能力</strong>：不再每次开新对话都重复交代背景和个人习惯，学会用 <strong><code>AGENTS.md</code>（工作区手册）</strong>、<strong><code>SKILL.md</code>（可复用技能 SOP）</strong>、<strong>Hooks（确定性门禁）</strong> 分层沉淀团队与个人经验，并在 DeepSeek Harness 桌面版 <strong>Creator Mode</strong> 中体验“用自然语言造工具”。</p>\n<p><strong>使用底座</strong>：DeepSeek Harness 桌面版（<strong><code>AGENTS.md</code></strong> + <strong><code>SKILL.md</code></strong> + <strong>Creator Mode 创造模式</strong>）</p></blockquote>\n<hr>\n<h2>一、通用工程分层：7 种引导方式与三层核心资产</h2>\n<p>很多人的提示词越写越长，最后变成一个“啥都管、但 AI 啥都记不住”的大杂烩。课程把定制 Agent 的手段清晰分成三层资产 + 一道硬防线：</p>\n<div class=\"tbl-wrap\"><table><thead><tr><th>层级</th><th>通用定位</th><th>上下文成本与加载机制</th><th>该放什么内容？</th></tr></thead><tbody><tr><td><strong><code>AGENTS.md</code>（根手册）</strong></td><td><strong>工作区地图与总厂规</strong></td><td>会话启动即常驻加载（<strong>必须精简 &lt; 200 行</strong>）</td><td>目录地图、核心通用约定、绝对红线、交付自检命令</td></tr><tr><td><strong>Rules（条件规则）</strong></td><td><strong>特定场景规章</strong></td><td>仅在触及某类文件或场景时按需加载</td><td>仅针对特定文档/模块才生效的约束（如“对外合同必查条款”）</td></tr><tr><td><strong><code>SKILL.md</code>（技能包）</strong></td><td><strong>可跨项目复用的专业 SOP</strong></td><td><strong>渐进式披露</strong>：平时只露“名字+触发描述”，命中任务才读正文</td><td>某类高频任务的标准流程、<strong>人类判断准则与禁忌</strong>（如周报、调研、算账）</td></tr><tr><td><strong>Hooks（确定性门禁）</strong></td><td><strong>自动触发的安检门</strong></td><td>在主上下文之外自动执行，绕过遗忘</td><td>必须 100% 强制执行的动作（格式校验、敏感词拦截、发送前卡点）</td></tr></tbody></table></div>\n<blockquote><p><strong>核心比喻</strong>：“厨师带着自己的刀具穿梭于不同厨房（Chefs bring their own knives between kitchens）。” <code>AGENTS.md</code> 属于特定的工作文件夹；<code>Skills</code> 则是你个人随身携带的专业能力资产库，换到任何新项目都照样能用。</p></blockquote>\n<hr>\n<h2>二、写出高质量 <code>SKILL.md</code> 的 4 条通用法则</h2>\n<ol><li><strong>从你自己的“纠偏聊天记录”里挖矿（Mine your transcripts）</strong>： Skill 的真正灵魂不是写步骤，而是<strong>编码人类的判断力（Encoding Judgment）</strong>。翻一翻你以前总打断 AI 纠正的地方——把那些“每次都要重新骂一遍的规矩”提炼出来！</li><li><strong>一个 Skill 只做一件聚焦的事</strong>：不要做大而全的万能 Skill，拆成一个个精准的小技能，方便组合复用。</li><li><strong>重点打磨 <code>description</code>（触发条件）</strong>：大多数 Skill 死于“写了却没被正确触发”。必须同时写清 <strong>什么时候该用（触发词/场景）</strong> 以及 <strong>什么时候不要用（反例边界）</strong>。</li><li><strong>明确写出“绝对不要做什么（What NOT to do）”</strong>：具体的禁止清单，比空喊“请专业严谨”有效十倍。</li></ol>\n<hr>\n<h2>三、通用模板 vs 案例落地</h2>\n<h3>模板 A：通用 <code>AGENTS.md</code> 结构（任何行业都能直接套用的骨架）</h3>\n<div class=\"code-wrap\"><div class=\"code-bar\"><span class=\"code-lang\">markdown</span><button type=\"button\" class=\"copy-btn\" onclick=\"copyCode(this)\">复制内容</button></div><pre><code># 工作区操作手册（AGENTS.md）\n\n## 1. 工作区目录地图（请先按地图找资料）\n- `[输入原件目录]/`：原始参考资料（只读，严禁篡改）\n- `[中间底稿目录]/`：调研底稿、任务 Spec\n- `[最终交付目录]/`：最终成稿与输出\n- `skills/`：专项技能目录\n\n## 2. 通用工作约定与口径\n- [写清你领域的默认语言、口径、格式要求]\n- 遇到关键信息缺失时，先提 2~3 个具体问题确认，严禁编造。\n\n## 3. 绝对红线（不可违背）\n- [列出 2~3 条最致命的错误，如数据无出处标 `[待核实]`、禁止泄漏隐私]\n\n## 4. 交付前自检清单\n在报告“完成”前必须自查：[列出 3 条具体的核对动作]</code></pre></div>\n<hr>\n<h3>案例落地 1：把我们的生意目标装进这套通用骨架</h3>\n<p>按照上面通用结构，为 <a href=\"#sec-spec\" class=\"doc-link\" onclick=\"if(window.goDoc){goDoc('spec');return false;}\">业务目标规格书</a> 落地出你工作区的专属 <strong><code>AGENTS.md</code></strong> 和第 1 个技能 <strong><code>skills/采购转成本与报价测算/SKILL.md</code></strong>：</p>\n<p><strong><code>AGENTS.md</code> 关键内容</strong>：</p>\n<ul><li><strong>目录地图</strong>：<code>01_采购与成本原件/</code>（只读）、<code>02_销售与费用流水/</code>、<code>03_核算规范与底稿/</code>、<code>04_经营看板与报告/</code>、<code>skills/</code>。</li><li><strong>统一核算口径</strong>：写明你的含税/不含税口径、运费与包装损耗分摊规则，以及<strong>固定费用警示线</strong>（如：每 100 元销售额约有 15 元要拿去交房租人工，单品毛利低于 18% 基本等于白干）。</li><li><strong>算账红线</strong>：缺单价、缺箱/个换算比例一律标 <code>[待核实]</code>，严禁估算凑平。</li></ul>\n<p><strong><code>skills/采购转成本与报价测算/SKILL.md</code> 关键内容</strong>：</p>\n<div class=\"code-wrap\"><div class=\"code-bar\"><span class=\"code-lang\">markdown</span><button type=\"button\" class=\"copy-btn\" onclick=\"copyCode(this)\">复制内容</button></div><pre><code>---\nname: purchase-to-margin-pricing\ndescription: 将新采购单转化为标准单品成本明细，并测算当前毛利率与三档建议报价。当用户提到“新采购单”、“做成本单”、“算毛利率”或“应该报价多少”时触发；当用户仅问房租或总现金流时不要触发。\n---\n\n# 采购单转成本单与定价测算 SOP\n\n## 核心步骤与判断规则\n1. 提取采购名目、规格、数量、进货价及运费杂费，统一换算成最小销售单位（个/件/斤）。\n2. 按 `AGENTS.md` 规则分摊运费与损耗，算出【单位总成本】；若进价比历史底稿上涨超 5%，标出 `⚠️进价上涨预警`。\n3. 计算每个产品的三档报价：\n   - **保本底线价**：`单位总成本`\n   - **安全覆盖价（如 25% 毛利）**：`单位总成本 / (1 - 0.25)`\n   - **理想盈利价（如 35% 毛利）**：`单位总成本 / (1 - 0.35)`\n4. 与当前售价对比，直接标出“建议涨价/优化”的具体金额。\n\n## 绝对不要做什么（来自踩坑经验）\n- 不要把“整箱采购价”当成“单个销售成本”直接计算！\n- 不要遗漏运费与包装损耗导致表面赚钱实则亏本！\n- 不要只给“建议适当提价”的模糊建议，必须给精确对比表。</code></pre></div>\n<hr>\n<h2>四、DeepSeek Harness 通用能力体验：Creator Mode（用中文造小工具）</h2>\n<p>DeepSeek Harness 桌面版基于“一切皆插件（Everything is a Plugin）”设计。除了用文字写 Skill，你还可以开启 <strong>Creator Mode（创造模式）</strong>，用普通中文对话让它直接帮你构建并热安装一个轻量级桌面小工具或快捷预设。</p>\n<ul><li><strong>通用玩法</strong>：例如“建一个每周五工作复盘快捷按钮”、“做一个自动给生成文件加日期前缀的小插件”。</li><li><strong>在本次案例中的玩法</strong>：在 Creator Mode 里输入：</li></ul>\n<blockquote><p>“帮我做一个配合 <code>skills/采购转成本与报价测算/SKILL.md</code> 使用的快捷预设：以后我选中任意一张采购单，它就自动算完单位成本、标出涨价预警和三档报价，并保存进 <code>04_经营看板与报告/</code>。”</p></blockquote>\n<hr>\n<h2>五、Day 3 实战练习（45 分钟）</h2>\n<ol><li><strong>建立通用工作区骨架（15 分钟）</strong>：参照通用 <code>AGENTS.md</code> 模板，为你手头的练习工作区建好子目录与 <code>AGENTS.md</code>（记得把你真实的税费、运费和房租分摊警示线填进去）。</li><li><strong>上线你的第 1 个专业技能（20 分钟）</strong>：保存 <code>skills/采购转成本与报价测算/SKILL.md</code>，新开会话丢进一张采购单只说一句“帮我按规矩做成本单并算报价”，测试自动触发效果（同时思考：你工作里还有哪件事很琐碎，比如“写周报”或“整理会议待办”，也可以用同样方法再写 1 个通用 Skill）。</li><li><strong>体验 Creator Mode（10 分钟）</strong>：切换至桌面版的创造模式，用自然语言让它帮你建一个最简单的小工具或快捷指令预设。</li></ol>\n<hr>\n<h2>六、Day 3 通关自检</h2>\n<ul><li class=\"task-item\"><label><input type=\"checkbox\" data-ck=\"day3_chk_0\" onchange=\"toggleCheck(this)\"><span>我掌握了通用 AI 工程里的四层资产分工：<code>AGENTS.md</code>（地图红线）、Rules（条件规则）、<code>SKILL.md</code>（专项 SOP）与 Hooks（自动门禁）。</span></label></li><li class=\"task-item\"><label><input type=\"checkbox\" data-ck=\"day3_chk_1\" onchange=\"toggleCheck(this)\"><span>我学会了从过去的“纠偏记录”里提炼“不要做什么”写进 Skill，而不只是写空洞口号。</span></label></li><li class=\"task-item\"><label><input type=\"checkbox\" data-ck=\"day3_chk_2\" onchange=\"toggleCheck(this)\"><span>我已经在工作区部署好了自己的 <code>AGENTS.md</code> 和第 1 个真正省去琐碎手工劳动的 <code>SKILL.md</code>。</span></label></li></ul>", "text": "Day 3：把经验固化成资产 —— AGENTS.md、Skills 与 Creator Mode 通用核心能力 ：不再每次开新对话都重复交代背景和个人习惯，学会用 AGENTS.md （工作区手册） 、 SKILL.md （可复用技能 SOP） 、 Hooks（确定性门禁） 分层沉淀团队与个人经验，并在 DeepSeek Harness 桌面版 Creator Mode 中体验“用自然语言造工具”。 使用底座 ：DeepSeek Harness 桌面版（ AGENTS.md + SKILL.md + Creator Mode 创造模式 ） --- 一、通用工程分层：7 种引导方式与三层核心资产 很多人的提示词越写越长，最后变成一个“啥都管、但 AI 啥都记不住”的大杂烩。课程把定制 Agent 的手段清晰分成三层资产 + 一道硬防线： 层级 通用定位 上下文成本与加载机制 该放什么内容？ :--- :--- :--- :--- AGENTS.md （根手册） 工作区地图与总厂规 会话启动即常驻加载（ 必须精简 < 200 行 ） 目录地图、核心通用约定、绝对红线、交付自检命令 Rules（条件规则） 特定场景规章 仅在触及某类文件或场景时按需加载 仅针对特定文档/模块才生效的约束（如“对外合同必查条款”） SKILL.md （技能包） 可跨项目复用的专业 SOP 渐进式披露 ：平时只露“名字+触发描述”，命中任务才读正文 某类高频任务的标准流程、 人类判断准则与禁忌 （如周报、调研、算账） Hooks（确定性门禁） 自动触发的安检门 在主上下文之外自动执行，绕过遗忘 必须 100% 强制执行的动作（格式校验、敏感词拦截、发送前卡点） 核心比喻 ：“厨师带着自己的刀具穿梭于不同厨房（Chefs bring their own knives between kitchens）。” AGENTS.md 属于特定的工作文件夹； Skills 则是你个人随身携带的专业能力资产库，换到任何新项目都照样能用。 --- 二、写出高质量 SKILL.md 的 4 条通用法则 1. 从你自己的“纠偏聊天记录”里挖矿（Mine your transcripts） ： Skill 的真正灵魂不是写步骤，而是 编码人类的判断力（Encoding Judgment） 。翻一翻你以前总打断 AI 纠正的地方——把那些“每次都要重新骂一遍的规矩”提炼出来！ 2. 一个 Skill 只做一件聚焦的事 ：不要做大而全的万能 Skill，拆成一个个精准的小技能，方便组合复用。 3. 重点打磨 description （触发条件） ：大多数 Skill 死于“写了却没被正确触发”。必须同时写清 什么时候该用（触发词/场景） 以及 什么时候不要用（反例边界） 。 4. 明确写出“绝对不要做什么（What NOT to do）” ：具体的禁止清单，比空喊“请专业严谨”有效十倍。 --- 三、通用模板 vs 案例落地 模板 A：通用 AGENTS.md 结构（任何行业都能直接套用的骨架） markdown 工作区操作手册（AGENTS.md） 1. 工作区目录地图（请先按地图找资料） - 输入原件目录 / ：原始参考资料（只读，严禁篡改） - 中间底稿目录 / ：调研底稿、任务 Spec - 最终交付目录 / ：最终成稿与输出 - skills/ ：专项技能目录 2. 通用工作约定与口径 - 写清你领域的默认语言、口径、格式要求 - 遇到关键信息缺失时，先提 2~3 个具体问题确认，严禁编造。 3. 绝对红线（不可违背） - 列出 2~3 条最致命的错误，如数据无出处标 待核实 、禁止泄漏隐私 4. 交付前自检清单 在报告“完成”前必须自查： 列出 3 条具体的核对动作 --- 案例落地 1：把我们的生意目标装进这套通用骨架 按照上面通用结构，为 业务目标规格书 落地出你工作区的专属 AGENTS.md 和第 1 个技能 skills/采购转成本与报价测算/SKILL.md ： AGENTS.md 关键内容 ： 目录地图 ： 01_采购与成本原件/ （只读）、 02_销售与费用流水/ 、 03_核算规范与底稿/ 、 04_经营看板与报告/ 、 skills/ 。 统一核算口径 ：写明你的含税/不含税口径、运费与包装损耗分摊规则，以及 固定费用警示线 （如：每 100 元销售额约有 15 元要拿去交房租人工，单品毛利低于 18% 基本等于白干）。 算账红线 ：缺单价、缺箱/个换算比例一律标 待核实 ，严禁估算凑平。 skills/采购转成本与报价测算/SKILL.md 关键内容 ： markdown --- name: purchase-to-margin-pricing description: 将新采购单转化为标准单品成本明细，并测算当前毛利率与三档建议报价。当用户提到“新采购单”、“做成本单”、“算毛利率”或“应该报价多少”时触发；当用户仅问房租或总现金流时不要触发。 --- 采购单转成本单与定价测算 SOP 核心步骤与判断规则 1. 提取采购名目、规格、数量、进货价及运费杂费，统一换算成最小销售单位（个/件/斤）。 2. 按 AGENTS.md 规则分摊运费与损耗，算出【单位总成本】；若进价比历史底稿上涨超 5%，标出 ⚠️进价上涨预警 。 3. 计算每个产品的三档报价： - 保本底线价 ： 单位总成本 - 安全覆盖价（如 25% 毛利） ： 单位总成本 / (1 - 0.25) - 理想盈利价（如 35% 毛利） ： 单位总成本 / (1 - 0.35) 4. 与当前售价对比，直接标出“建议涨价/优化”的具体金额。 绝对不要做什么（来自踩坑经验） - 不要把“整箱采购价”当成“单个销售成本”直接计算！ - 不要遗漏运费与包装损耗导致表面赚钱实则亏本！ - 不要只给“建议适当提价”的模糊建议，必须给精确对比表。 --- 四、DeepSeek Harness 通用能力体验：Creator Mode（用中文造小工具） DeepSeek Harness 桌面版基于“一切皆插件（Everything is a Plugin）”设计。除了用文字写 Skill，你还可以开启 Creator Mode（创造模式） ，用普通中文对话让它直接帮你构建并热安装一个轻量级桌面小工具或快捷预设。 通用玩法 ：例如“建一个每周五工作复盘快捷按钮”、“做一个自动给生成文件加日期前缀的小插件”。 在本次案例中的玩法 ：在 Creator Mode 里输入： “帮我做一个配合 skills/采购转成本与报价测算/SKILL.md 使用的快捷预设：以后我选中任意一张采购单，它就自动算完单位成本、标出涨价预警和三档报价，并保存进 04_经营看板与报告/ 。” --- 五、Day 3 实战练习（45 分钟） 1. 建立通用工作区骨架（15 分钟） ：参照通用 AGENTS.md 模板，为你手头的练习工作区建好子目录与 AGENTS.md （记得把你真实的税费、运费和房租分摊警示线填进去）。 2. 上线你的第 1 个专业技能（20 分钟） ：保存 skills/采购转成本与报价测算/SKILL.md ，新开会话丢进一张采购单只说一句“帮我按规矩做成本单并算报价”，测试自动触发效果（同时思考：你工作里还有哪件事很琐碎，比如“写周报”或“整理会议待办”，也可以用同样方法再写 1 个通用 Skill）。 3. 体验 Creator Mode（10 分钟） ：切换至桌面版的创造模式，用自然语言让它帮你建一个最简单的小工具或快捷指令预设。 --- 六、Day 3 通关自检 - 我掌握了通用 AI 工程里的四层资产分工： AGENTS.md （地图红线）、Rules（条件规则）、 SKILL.md （专项 SOP）与 Hooks（自动门禁）。 - 我学会了从过去的“纠偏记录”里提炼“不要做什么”写进 Skill，而不只是写空洞口号。 - 我已经在工作区部署好了自己的 AGENTS.md 和第 1 个真正省去琐碎手工劳动的 SKILL.md 。"}, {"id": "day4", "badge": "Day 4", "title": "Agent-Ready环境与多视角审查", "file": "Day4-工作区就绪度与多视角审查.md", "html": "<h1>Day 4：Agent-Ready 环境与多视角审查</h1>\n<blockquote><p><strong>通用核心能力</strong>：理解 <strong>“环境比大脑更重要”</strong> 的底层法则、<strong>“小步检查（12% → 98%）”</strong> 的数学原理、<strong>可验证性四象限</strong>，以及用 <strong>模型反转 + 多角色风险分级审查</strong> 解决“AI 生成很快、但真假难辨”的通用瓶颈。</p>\n<p><strong>使用底座</strong>：DeepSeek Harness 桌面版（<strong>规范目录环境</strong> + <strong>新开干净会话 / 切换模型做独立审查</strong>）</p></blockquote>\n<hr>\n<h2>一、通用底层铁律：如果你能验证它，Agent 就能解决它</h2>\n<p>业界实践给出了一个非常震撼的视角：</p>\n<blockquote><p><strong>“Agent 本质是一台‘猜测—检查’机器：模型负责猜测，环境负责检查。”</strong></p></blockquote>\n<h3>一道适用于所有复杂任务的数学题</h3>\n<p>假设一件复杂任务（不管是写一套标书、做行业数据报告，还是算清月度账目）有 <strong>20 个步骤</strong>，即使 AI 每一步准确率高达 <strong>90%</strong>：</p>\n<ul><li><strong>做法 A（不管过程，最后一起看一眼）</strong>：<code>0.9²⁰ ≈ 12%</code> —— <strong>只有 12% 的概率全对（88% 会翻车）！</strong></li><li><strong>做法 B（切分成小步，每一步都配检查标准，错了最多自动重改 3 次）</strong>：<code>(1 - 0.1³)²⁰ ≈ 98%</code> —— <strong>整件事成功的概率飙升至 98%！</strong></li></ul>\n<hr>\n<h2>二、通用分析工具：可验证性 × 检查频率四象限</h2>\n<p>把日常工作放进这张通用象限图里，立刻看清为什么有的任务 AI 一用就灵、有的却老翻车：</p>\n<div class=\"tbl-wrap\"><table><thead><tr><th class=\"col-nowrap\">检查频率</th><th>标准模糊（Vibes 凭感觉）</th><th>标准精确（Precise 可明确判对错）</th></tr></thead><tbody><tr><td class=\"col-nowrap\"><strong>做完才看一眼</strong></td><td><strong>Coin Flip（抛硬币）</strong><br>例：“帮我写份漂亮方案” → <em>纯靠玄学</em></td><td><strong>Long Shot（赌大考）</strong><br>例：一口气算完几十张单据最后才核总账 → <em>一错全废</em></td></tr><tr><td class=\"col-nowrap\"><strong>每小步都核查</strong></td><td><strong>Coached（教练伴随式）</strong><br>例：品牌文章/PPT 逐段打磨对齐品味 → <em>稳定收敛</em></td><td><strong>Autopilot（自动驾驶）</strong><br>例：每步有加总校验、数据源核对与格式门禁的流水线 → <em>高可靠自动完成</em></td></tr></tbody></table></div>\n<p><strong>改造任何任务的通用方向</strong>：少发“大而模糊的抛硬币任务”；通过<strong>拆小步骤 + 给定清晰验收标准（Rubric）</strong>，把工作往右侧和上方推！</p>\n<hr>\n<h2>三、如何把任意工作文件夹改造成“Agent-Ready”？</h2>\n<p>人类习惯在杂乱文件夹里靠“问同事、凭印象”绕开问题；但隐性知识（Tribal Knowledge）会直接让 AI 失灵。通用的 <strong>4 条环境改造原则</strong>：</p>\n<ol><li><strong>建立单一事实来源（SSOT）</strong>：消灭 <code>方案v1</code>、<code>方案_最终版</code>、<code>方案_真最终版</code> 并存；作废版本全部丢进 <code>99_历史归档/</code> 并禁止读取。</li><li><strong>命名可导航</strong>：用 <code>YYYY-MM-DD_类型_主题</code> 命名，让 AI 不用盲目打开所有文件就知道信息在哪。</li><li><strong>放入标杆范例（Golden Examples）</strong>：建一个 <code>examples/</code> 文件夹放 1~2 份你最满意的历史作品，比空口解释风格有效十倍。</li><li><strong>明确检查方法与禁区</strong>：把“怎么算合格、哪些只读不准动”写进 <code>AGENTS.md</code>。</li></ol>\n<hr>\n<h2>四、通用审查框架：当生成变快，“Review”才是新瓶颈</h2>\n<p>当 AI 几分钟就能生成几十页报告或完整表格时，<strong>审查质量</strong>成了最值钱的环节。课程总结的 <strong>AI 审查 4 大通用原则</strong>：</p>\n<ol><li><strong>模型反转（Model Inversion）与隔离审查</strong>：绝对不要在刚生成初稿的同一会话里让 AI 自审（它有自我辩护偏见）。必须<strong>新开一个干净会话</strong>，有条件最好<strong>切换另一个厂商或更强的推理模型</strong>来审。</li><li><strong>多专职角色并行会诊 + 综合裁判</strong>：不要只问“看看有没有问题”，而是拆出 3 个不同专业视角并发挑刺，再去重汇总。</li><li><strong>写死 <code>What to Flag</code> vs <code>What NOT to Flag</code>（消除噪音）</strong>：禁止审稿 AI 提无聊的文字修辞建议，只准报实质性错漏与风险。</li><li><strong>风险分级路由（Risk-Tiered Review）</strong>：低风险内部草稿 AI 审完即用；涉及<strong>资金、对外报价/合同、合规、高管汇报</strong>的高风险交付，AI 排雷后必须路由给人做最终拍板。</li></ol>\n<h3>通用《多视角审查指令模板》（全场景适用）</h3>\n<div class=\"code-wrap\"><div class=\"code-bar\"><span class=\"code-lang\">markdown</span><button type=\"button\" class=\"copy-btn\" onclick=\"copyCode(this)\">复制内容</button></div><pre><code>请作为独立审校团队，阅读《任务 Spec》与《待审初稿》（不要受之前生成过程影响），分别从三个视角审查：\n1. **事实与逻辑审计员**：核对关键数据、引用是否有据可查，找出逻辑矛盾或算式错漏；\n2. **挑剔的最终受众**：指出哪里结论不够前置、哪些建议空洞不可落地；\n3. **合规与风险官**：排查是否违反 `AGENTS.md` 红线、是否超出 Spec 边界或存在严重风险盲区。\n\n【绝对禁止报告的噪音】：禁止提“某词可换同义词”等纯修辞偏好建议；禁止抱怨 Spec 中已列为“不做”的内容。\n输出格式：① 总体裁决（3 句话内）；② 必改硬伤清单（位置 | 问题 | 改法）；③ 最多 3 条低优先级提示。</code></pre></div>\n<hr>\n<h2>五、Day 4 贯穿案例实操：让经营账目文件夹就绪，并跑一次三视角财务审校（45 分钟）</h2>\n<p>把上面的<strong>通用原则</strong>直接应用到你的 <strong><code>AI实战练习区</code></strong>：</p>\n<ol><li><strong>做一次 Agent-Ready 大扫除（20 分钟）</strong>：<ul><li>把旧版作废的采购单、旧草稿统统移进 <code>99_历史归档/</code>，在 <code>AGENTS.md</code> 写明禁止读取归档目录；</li><li>规范文件名（如 <code>2026-12-24_采购单_A供应商.csv</code>）；</li><li>放 1 份你最满意的成本报价表样式放进 <code>examples/标杆成本报价单.md</code>。</li></ul></li><li><strong>跑一次“隔离新窗口 + 三视角财务核账”（25 分钟）</strong>：<ul><li>在 DeepSeek Harness 桌面版<strong>新开一个干净会话</strong>（有条件切换另一个模型）；</li><li>套用第 4 节的通用《多视角审查指令模板》，将三位专家微调贴合本次任务：<strong>① 账目复核员</strong>（核对箱/个单位换算、运费分摊及三层利润加减法能否闭环对账）、<strong>② 定价盈利顾问</strong>（揪出看似有毛利但扣掉房租摊销其实在倒贴钱的产品）、<strong>③ 现金流风险官</strong>（核查有没有漏掉压货备货或供应商应付账款导致的缺钱真相）；</li><li>检查它揪出了哪些隐藏错漏，并把最容易再犯的 1 个盲区写回 Day 3 的 <code>AGENTS.md</code> 或 <code>SKILL.md</code>！</li></ul></li></ol>\n<hr>\n<h2>六、Day 4 通关自检</h2>\n<ul><li class=\"task-item\"><label><input type=\"checkbox\" data-ck=\"day4_chk_0\" onchange=\"toggleCheck(this)\"><span>我理解了“小步验证（98%）vs 一次闷头算到底（12%）”与“可验证性四象限”的通用原理。</span></label></li><li class=\"task-item\"><label><input type=\"checkbox\" data-ck=\"day4_chk_1\" onchange=\"toggleCheck(this)\"><span>我学会了如何把任何杂乱的工作文件夹改造成 Agent-Ready 环境（单一事实来源 + 标杆示例 + 清晰命名）。</span></label></li><li class=\"task-item\"><label><input type=\"checkbox\" data-ck=\"day4_chk_2\" onchange=\"toggleCheck(this)\"><span>我已经习惯用“独立新会话/换模型 + 多视角 + 禁报废话噪音”的框架，来给重要 AI 产出做把关。</span></label></li></ul>", "text": "Day 4：Agent-Ready 环境与多视角审查 通用核心能力 ：理解 “环境比大脑更重要” 的底层法则、 “小步检查（12% → 98%）” 的数学原理、 可验证性四象限 ，以及用 模型反转 + 多角色风险分级审查 解决“AI 生成很快、但真假难辨”的通用瓶颈。 使用底座 ：DeepSeek Harness 桌面版（ 规范目录环境 + 新开干净会话 / 切换模型做独立审查 ） --- 一、通用底层铁律：如果你能验证它，Agent 就能解决它 业界实践给出了一个非常震撼的视角： “Agent 本质是一台‘猜测—检查’机器：模型负责猜测，环境负责检查。” 一道适用于所有复杂任务的数学题 假设一件复杂任务（不管是写一套标书、做行业数据报告，还是算清月度账目）有 20 个步骤 ，即使 AI 每一步准确率高达 90% ： 做法 A（不管过程，最后一起看一眼） ： 0.9²⁰ ≈ 12% —— 只有 12% 的概率全对（88% 会翻车）！ 做法 B（切分成小步，每一步都配检查标准，错了最多自动重改 3 次） ： (1 - 0.1³)²⁰ ≈ 98% —— 整件事成功的概率飙升至 98%！ --- 二、通用分析工具：可验证性 × 检查频率四象限 把日常工作放进这张通用象限图里，立刻看清为什么有的任务 AI 一用就灵、有的却老翻车： 检查频率 标准模糊（Vibes 凭感觉） 标准精确（Precise 可明确判对错） :--- :--- :--- 做完才看一眼 Coin Flip（抛硬币） <br 例：“帮我写份漂亮方案” → 纯靠玄学 Long Shot（赌大考） <br 例：一口气算完几十张单据最后才核总账 → 一错全废 每小步都核查 Coached（教练伴随式） <br 例：品牌文章/PPT 逐段打磨对齐品味 → 稳定收敛 Autopilot（自动驾驶） <br 例：每步有加总校验、数据源核对与格式门禁的流水线 → 高可靠自动完成 改造任何任务的通用方向 ：少发“大而模糊的抛硬币任务”；通过 拆小步骤 + 给定清晰验收标准（Rubric） ，把工作往右侧和上方推！ --- 三、如何把任意工作文件夹改造成“Agent-Ready”？ 人类习惯在杂乱文件夹里靠“问同事、凭印象”绕开问题；但隐性知识（Tribal Knowledge）会直接让 AI 失灵。通用的 4 条环境改造原则 ： 1. 建立单一事实来源（SSOT） ：消灭 方案v1 、 方案_最终版 、 方案_真最终版 并存；作废版本全部丢进 99_历史归档/ 并禁止读取。 2. 命名可导航 ：用 YYYY-MM-DD_类型_主题 命名，让 AI 不用盲目打开所有文件就知道信息在哪。 3. 放入标杆范例（Golden Examples） ：建一个 examples/ 文件夹放 1~2 份你最满意的历史作品，比空口解释风格有效十倍。 4. 明确检查方法与禁区 ：把“怎么算合格、哪些只读不准动”写进 AGENTS.md 。 --- 四、通用审查框架：当生成变快，“Review”才是新瓶颈 当 AI 几分钟就能生成几十页报告或完整表格时， 审查质量 成了最值钱的环节。课程总结的 AI 审查 4 大通用原则 ： 1. 模型反转（Model Inversion）与隔离审查 ：绝对不要在刚生成初稿的同一会话里让 AI 自审（它有自我辩护偏见）。必须 新开一个干净会话 ，有条件最好 切换另一个厂商或更强的推理模型 来审。 2. 多专职角色并行会诊 + 综合裁判 ：不要只问“看看有没有问题”，而是拆出 3 个不同专业视角并发挑刺，再去重汇总。 3. 写死 What to Flag vs What NOT to Flag （消除噪音） ：禁止审稿 AI 提无聊的文字修辞建议，只准报实质性错漏与风险。 4. 风险分级路由（Risk-Tiered Review） ：低风险内部草稿 AI 审完即用；涉及 资金、对外报价/合同、合规、高管汇报 的高风险交付，AI 排雷后必须路由给人做最终拍板。 通用《多视角审查指令模板》（全场景适用） markdown 请作为独立审校团队，阅读《任务 Spec》与《待审初稿》（不要受之前生成过程影响），分别从三个视角审查： 1. 事实与逻辑审计员 ：核对关键数据、引用是否有据可查，找出逻辑矛盾或算式错漏； 2. 挑剔的最终受众 ：指出哪里结论不够前置、哪些建议空洞不可落地； 3. 合规与风险官 ：排查是否违反 AGENTS.md 红线、是否超出 Spec 边界或存在严重风险盲区。 【绝对禁止报告的噪音】：禁止提“某词可换同义词”等纯修辞偏好建议；禁止抱怨 Spec 中已列为“不做”的内容。 输出格式：① 总体裁决（3 句话内）；② 必改硬伤清单（位置 问题 改法）；③ 最多 3 条低优先级提示。 --- 五、Day 4 贯穿案例实操：让经营账目文件夹就绪，并跑一次三视角财务审校（45 分钟） 把上面的 通用原则 直接应用到你的 AI实战练习区 ： 1. 做一次 Agent-Ready 大扫除（20 分钟） ： 把旧版作废的采购单、旧草稿统统移进 99_历史归档/ ，在 AGENTS.md 写明禁止读取归档目录； 规范文件名（如 2026-12-24_采购单_A供应商.csv ）； 放 1 份你最满意的成本报价表样式放进 examples/标杆成本报价单.md 。 2. 跑一次“隔离新窗口 + 三视角财务核账”（25 分钟） ： 在 DeepSeek Harness 桌面版 新开一个干净会话 （有条件切换另一个模型）； 套用第 4 节的通用《多视角审查指令模板》，将三位专家微调贴合本次任务： ① 账目复核员 （核对箱/个单位换算、运费分摊及三层利润加减法能否闭环对账）、 ② 定价盈利顾问 （揪出看似有毛利但扣掉房租摊销其实在倒贴钱的产品）、 ③ 现金流风险官 （核查有没有漏掉压货备货或供应商应付账款导致的缺钱真相）； 检查它揪出了哪些隐藏错漏，并把最容易再犯的 1 个盲区写回 Day 3 的 AGENTS.md 或 SKILL.md ！ --- 六、Day 4 通关自检 - 我理解了“小步验证（98%）vs 一次闷头算到底（12%）”与“可验证性四象限”的通用原理。 - 我学会了如何把任何杂乱的工作文件夹改造成 Agent-Ready 环境（单一事实来源 + 标杆示例 + 清晰命名）。 - 我已经习惯用“独立新会话/换模型 + 多视角 + 禁报废话噪音”的框架，来给重要 AI 产出做把关。"}, {"id": "day5", "badge": "Day 5", "title": "AI原生多Agent团队与闭环", "file": "Day5-AI原生多Agent团队与闭环工厂.md", "html": "<h1>Day 5：AI 原生多 Agent 团队与“人在回路之上”</h1>\n<blockquote><p><strong>通用核心能力</strong>：掌握 <strong>4 种经典多 Agent 编排模式</strong>、<strong>“In the Loop → On the Loop（在回路之上）”</strong> 的自运行与自改进运营闭环，以及 <strong>AI 时代人的 4 项不可替代能力</strong>——并在 DeepSeek Harness 桌面版落地你的首个多角色团队。</p>\n<p><strong>使用底座</strong>：DeepSeek Harness 桌面版（<strong>Subagents 子智能体调度</strong> + <strong>子会话面板与面包屑切换</strong> + <strong>Trajectory 全局复盘</strong>）</p></blockquote>\n<hr>\n<h2>一、通用原理：效率的三次跃迁与四种多 Agent 阵型</h2>\n<p>AI 工程实践总结了人机协作的三代演进：<code>① 单轮问答/补全（~15% 提效）</code> → <code>② 同步单任务协作（25%~35% 提效）</code> → <code>③ 多 Agent 并发与异步流水线（2 倍以上提效）</code>。<br>更重要的是，把杂活拆给子智能体（Subagents）干，能从根本上控制上下文税：<strong>每个全新子 Agent 从 ~3 万 Token 的清爽桌面起步，干完只交摘要回主控，彻底避免主控掉进 Dumb Zone。</strong></p>\n<h3>四种通用多 Agent 协作阵型（按场景选用）</h3>\n<div class=\"tbl-wrap\"><table><thead><tr><th>阵型名称</th><th>协作结构</th><th>通用适用场景（不限行业）</th></tr></thead><tbody><tr><td><strong>1. Subagents（主从分工）</strong></td><td>1 个主控统筹 + 多个隔离子 Agent 分头干活，只交精炼摘要回来</td><td>信息搜集、长资料清洗、同时处理多类来源的数据汇总</td></tr><tr><td><strong>2. Agent Teams（团队辩论）</strong></td><td>共享任务清单 + 多个专长 Agent 互相沟通、质疑与证伪对方假设，再达共识</td><td>复杂商业根因排查、重大策略正反压力测试、头脑风暴</td></tr><tr><td><strong>3. Generator–Verifier（生成-验证环）</strong></td><td>生成者产出初稿 → 独立验证者对照 Spec 挑刺打分 → 不达标则打回重写</td><td>对准确性、模板格式与合规红线要求极高的正式交付物</td></tr><tr><td><strong>4. Primary + Smart Friend（主帅+副手）</strong></td><td>主 Agent 遇不确定细节时，向独立干净的“专家副手”定向求证拿精确答案</td><td>长方案撰写途中精准核对某条法规/专业参数，避免污染主窗口</td></tr></tbody></table></div>\n<hr>\n<h2>二、通用运营闭环：从“In the Loop”到“On the Loop（在回路之上）”</h2>\n<p>在“Software Factory（软件工厂）”这一 AI 原生团队运营模型中，描绘了未来的终极运行图景：<strong>人不再坐在流水线里逐字逐表手动干活，而是站在系统之上（On the Loop）定方向、守关口、持续升级系统。</strong></p>\n<div class=\"code-wrap\"><div class=\"code-bar\"><span class=\"code-lang\">文本 / 指令</span><button type=\"button\" class=\"copy-btn\" onclick=\"copyCode(this)\">复制内容</button></div><pre><code>[外部需求 / 周期触发]\n       │\n       ▼\n  ① 调研建 Spec    ──▶ ★【人工关口 1】：定方向、审 Spec（人最值钱的 5 分钟）\n       │\n       ▼\n  ② 多 Agent 并行/异步执行（各角色隔离窗口 + 挂载 Tools &amp; Skills）\n       │\n       ▼\n  ③ 多视角审查与风险分级 ──▶ ★【人工关口 2】：低风险自动过；高风险（钱/对外/合规）人审\n       │\n       ▼\n  ④ 成品预览与交付 ──▶ ★【人工关口 3】：人做最终品味（Taste）确认与发布\n       │\n       ▼\n  ⑤ 自进化飞轮（Observer）：每次翻车或跑偏 → 沉淀为新 Rule / Skill / 工具，错误率随时间趋近于 0！</code></pre></div>\n<h3>衡量效能的正确标尺 &amp; 落地节奏</h3>\n<ul><li><strong>看业务产出，不看 Token 数量</strong>：关注 <strong>交付周期缩短了多少</strong>、<strong>每份高质量产出需要人工介入几次</strong>，而不是“我今天聊了多少句”。</li><li><strong>“爬 → 走 → 跑（Crawl, Walk, Run）”</strong>：永远从“高重复、有明确对错标准、试错成本低”的场景起步跑稳，再逐步扩展。</li><li><strong>AI 越来越强，人的 4 项护城河愈发昂贵</strong>：<strong>① 定义真实意图（Intent）</strong>、<strong>② 系统与边界设计（Architecture）</strong>、<strong>③ 审美与判断品味（Taste）</strong>、<strong>④ 最终结果担责（Accountability）</strong>。</li></ul>\n<hr>\n<h2>三、Day 5 毕业实战（Capstone）：在桌面版指挥你的“4 角色经营参谋团队”（60 分钟）</h2>\n<p>现在，我们把前面学到的 <strong>通用多 Agent 编排（主从分工 + 红队对抗验证 + 自进化闭环）</strong> 完整落地到你的真实经营目标上！</p>\n<p>确认 <strong><code>AI实战练习区</code></strong> 中已放好前几天准备的 <code>AGENTS.md</code>、<code>skills/采购转成本与报价测算/SKILL.md</code>、<code>01_采购与成本原件/</code> 和 <code>02_销售与费用流水/</code>。<br>在 <strong>DeepSeek Harness 桌面版</strong> 新开一个空白会话，发送以下<strong>多 Agent 总控指令</strong>：</p>\n<div class=\"code-wrap\"><div class=\"code-bar\"><span class=\"code-lang\">markdown</span><button type=\"button\" class=\"copy-btn\" onclick=\"copyCode(this)\">复制内容</button></div><pre><code>请你担任本次工作流的【总控主管（Lead）】，严格采用“主从分工 + 独立对抗验证”的多 Agent 架构，带我完成一次从“采购成本报价”到“利润与现金流诊断”的端到端交付：\n\n### 阶段 1：盘点与 Spec 确认（等待我回复“确认”再继续）\n先快速扫一眼 `AGENTS.md`、`01_采购与成本原件/` 和 `02_销售与费用流水/` 的文件列表，给我列出一页简明的《本次执行 Spec》（明确要用哪些文件、遵循什么口径、以及最终验收标准），然后暂停等我确认。\n\n### 阶段 2：派发 2 个隔离 Subagents 并行工作（保护主会话上下文）\n我确认 Spec 后，不要在主会话里自己硬读所有原始表格！请派出 2 个独立子智能体：\n- **Subagent 1（成本与报价核算员）**：按 `AGENTS.md` 和 `skills/采购转成本与报价测算/SKILL.md`，只负责核算单品单位成本、当前毛利率、保本价/安全价/理想价以及进价涨超 5% 预警，交回精简汇总表。\n- **Subagent 2（利润与现金流侦探）**：只负责读取销售总表、房租水电人工固定费用与供应商付款流水，拆解【销售账面毛利 → 扣固定费用经营净利 → 实收减供应商实付净现金流】三层账目，说清钱究竟主要去向了哪里。\n\n### 阶段 3：生成阶段汇总 + 派发独立红队验证官（Generator–Verifier）\n- 将 Subagent 1 与 2 的结论合并保存为 `03_核算规范与底稿/阶段汇总.md`。\n- 接着派发 **Subagent 3（红队审计官）**：在完全隔离的新上下文中，只对照 `AGENTS.md` 和原始单据复核 `阶段汇总.md`，重点抓【单位换算错误、漏算房租运费、以及暗中亏本卖的产品】，严禁提文字排版废话。\n- 最后，你结合审计官意见修正问题，在 `04_经营看板与报告/` 生成《今日经营决策一页纸.md》，并向我汇报：最需调价/止损的产品、身上没钱的最主要原因、以及仍缺的 `[待核实]` 单据。</code></pre></div>\n<h3>跑完后的 3 个关键复盘动作</h3>\n<ol><li><strong>点开 DeepSeek Harness 的 Subagent 面板 &amp; 面包屑切换器</strong>：亲自切进 Subagent 1、2、3 的子会话里看一看——体会什么叫“每个员工只在自己干净的桌子干活，主控桌面永远清爽”。</li><li><strong>在 Trajectory 里核查总耗时与 Token 成本</strong>。</li><li><strong>启动自进化飞轮（也是今后用一切 AI 系统的习惯）</strong>：找出《今日经营决策一页纸.md》里 1 个还不合你心意的地方，立刻补写一条规则进 <code>AGENTS.md</code> 或 <code>SKILL.md</code>——<strong>下一次，你的整个 AI 团队就会自动避开这个坑。</strong></li></ol>\n<hr>\n<h2>6 天结业总自检（通用能力迁移）</h2>\n<p>当你完成今天这一战，你手里不仅有了一套能每天帮你算毛利、定报价、查现金流的桌面端实战系统，更重要的是你已经掌握了 <strong>可以复制到任何未来新工作的通用 AI 原生工作法</strong>：</p>\n<ul><li class=\"task-item\"><label><input type=\"checkbox\" data-ck=\"day5_chk_0\" onchange=\"toggleCheck(this)\"><span><strong>通用概念</strong>：分清大脑、桌面（上下文）、幻觉、MCP 工具、底座（Harness）、技能（Skill）与子智能体（Subagent）。</span></label></li><li class=\"task-item\"><label><input type=\"checkbox\" data-ck=\"day5_chk_1\" onchange=\"toggleCheck(this)\"><span><strong>上下文控制</strong>：任何复杂任务都懂得先落盘底稿、再开干净窗口，不跟 AI 在烂会话里死磕。</span></label></li><li class=\"task-item\"><label><input type=\"checkbox\" data-ck=\"day5_chk_2\" onchange=\"toggleCheck(this)\"><span><strong>RePPIT 与 Spec</strong>：先调研、再比选、后审 Spec 再执行，把返工消灭在动笔前。</span></label></li><li class=\"task-item\"><label><input type=\"checkbox\" data-ck=\"day5_chk_3\" onchange=\"toggleCheck(this)\"><span><strong>经验资产化</strong>：习惯用 <code>AGENTS.md</code> 管环境、用 <code>SKILL.md</code> 固化个人判断，甚至用 Creator Mode 造专属小工具。</span></label></li><li class=\"task-item\"><label><input type=\"checkbox\" data-ck=\"day5_chk_4\" onchange=\"toggleCheck(this)\"><span><strong>环境与多视角审查</strong>：懂得拆小步验证、整理 Agent-Ready 目录，并用独立窗口/不同模型互相挑刺。</span></label></li><li class=\"task-item\"><label><input type=\"checkbox\" data-ck=\"day5_chk_5\" onchange=\"toggleCheck(this)\"><span><strong>多 Agent 编排</strong>：能用 4 种协作阵型调度多角色 AI 团队，在“回路之上”靠意图、品味与系统迭代实现持续提效。</span></label></li></ul>", "text": "Day 5：AI 原生多 Agent 团队与“人在回路之上” 通用核心能力 ：掌握 4 种经典多 Agent 编排模式 、 “In the Loop → On the Loop（在回路之上）” 的自运行与自改进运营闭环，以及 AI 时代人的 4 项不可替代能力 ——并在 DeepSeek Harness 桌面版落地你的首个多角色团队。 使用底座 ：DeepSeek Harness 桌面版（ Subagents 子智能体调度 + 子会话面板与面包屑切换 + Trajectory 全局复盘 ） --- 一、通用原理：效率的三次跃迁与四种多 Agent 阵型 AI 工程实践总结了人机协作的三代演进： ① 单轮问答/补全（~15% 提效） → ② 同步单任务协作（25%~35% 提效） → ③ 多 Agent 并发与异步流水线（2 倍以上提效） 。 更重要的是，把杂活拆给子智能体（Subagents）干，能从根本上控制上下文税： 每个全新子 Agent 从 ~3 万 Token 的清爽桌面起步，干完只交摘要回主控，彻底避免主控掉进 Dumb Zone。 四种通用多 Agent 协作阵型（按场景选用） 阵型名称 协作结构 通用适用场景（不限行业） :--- :--- :--- 1. Subagents（主从分工） 1 个主控统筹 + 多个隔离子 Agent 分头干活，只交精炼摘要回来 信息搜集、长资料清洗、同时处理多类来源的数据汇总 2. Agent Teams（团队辩论） 共享任务清单 + 多个专长 Agent 互相沟通、质疑与证伪对方假设，再达共识 复杂商业根因排查、重大策略正反压力测试、头脑风暴 3. Generator–Verifier（生成-验证环） 生成者产出初稿 → 独立验证者对照 Spec 挑刺打分 → 不达标则打回重写 对准确性、模板格式与合规红线要求极高的正式交付物 4. Primary + Smart Friend（主帅+副手） 主 Agent 遇不确定细节时，向独立干净的“专家副手”定向求证拿精确答案 长方案撰写途中精准核对某条法规/专业参数，避免污染主窗口 --- 二、通用运营闭环：从“In the Loop”到“On the Loop（在回路之上）” 在“Software Factory（软件工厂）”这一 AI 原生团队运营模型中，描绘了未来的终极运行图景： 人不再坐在流水线里逐字逐表手动干活，而是站在系统之上（On the Loop）定方向、守关口、持续升级系统。 外部需求 / 周期触发 │ ▼ ① 调研建 Spec ──▶ ★【人工关口 1】：定方向、审 Spec（人最值钱的 5 分钟） │ ▼ ② 多 Agent 并行/异步执行（各角色隔离窗口 + 挂载 Tools & Skills） │ ▼ ③ 多视角审查与风险分级 ──▶ ★【人工关口 2】：低风险自动过；高风险（钱/对外/合规）人审 │ ▼ ④ 成品预览与交付 ──▶ ★【人工关口 3】：人做最终品味（Taste）确认与发布 │ ▼ ⑤ 自进化飞轮（Observer）：每次翻车或跑偏 → 沉淀为新 Rule / Skill / 工具，错误率随时间趋近于 0！ 衡量效能的正确标尺 & 落地节奏 看业务产出，不看 Token 数量 ：关注 交付周期缩短了多少 、 每份高质量产出需要人工介入几次 ，而不是“我今天聊了多少句”。 “爬 → 走 → 跑（Crawl, Walk, Run）” ：永远从“高重复、有明确对错标准、试错成本低”的场景起步跑稳，再逐步扩展。 AI 越来越强，人的 4 项护城河愈发昂贵 ： ① 定义真实意图（Intent） 、 ② 系统与边界设计（Architecture） 、 ③ 审美与判断品味（Taste） 、 ④ 最终结果担责（Accountability） 。 --- 三、Day 5 毕业实战（Capstone）：在桌面版指挥你的“4 角色经营参谋团队”（60 分钟） 现在，我们把前面学到的 通用多 Agent 编排（主从分工 + 红队对抗验证 + 自进化闭环） 完整落地到你的真实经营目标上！ 确认 AI实战练习区 中已放好前几天准备的 AGENTS.md 、 skills/采购转成本与报价测算/SKILL.md 、 01_采购与成本原件/ 和 02_销售与费用流水/ 。 在 DeepSeek Harness 桌面版 新开一个空白会话，发送以下 多 Agent 总控指令 ： markdown 请你担任本次工作流的【总控主管（Lead）】，严格采用“主从分工 + 独立对抗验证”的多 Agent 架构，带我完成一次从“采购成本报价”到“利润与现金流诊断”的端到端交付： 阶段 1：盘点与 Spec 确认（等待我回复“确认”再继续） 先快速扫一眼 AGENTS.md 、 01_采购与成本原件/ 和 02_销售与费用流水/ 的文件列表，给我列出一页简明的《本次执行 Spec》（明确要用哪些文件、遵循什么口径、以及最终验收标准），然后暂停等我确认。 阶段 2：派发 2 个隔离 Subagents 并行工作（保护主会话上下文） 我确认 Spec 后，不要在主会话里自己硬读所有原始表格！请派出 2 个独立子智能体： - Subagent 1（成本与报价核算员） ：按 AGENTS.md 和 skills/采购转成本与报价测算/SKILL.md ，只负责核算单品单位成本、当前毛利率、保本价/安全价/理想价以及进价涨超 5% 预警，交回精简汇总表。 - Subagent 2（利润与现金流侦探） ：只负责读取销售总表、房租水电人工固定费用与供应商付款流水，拆解【销售账面毛利 → 扣固定费用经营净利 → 实收减供应商实付净现金流】三层账目，说清钱究竟主要去向了哪里。 阶段 3：生成阶段汇总 + 派发独立红队验证官（Generator–Verifier） - 将 Subagent 1 与 2 的结论合并保存为 03_核算规范与底稿/阶段汇总.md 。 - 接着派发 Subagent 3（红队审计官） ：在完全隔离的新上下文中，只对照 AGENTS.md 和原始单据复核 阶段汇总.md ，重点抓【单位换算错误、漏算房租运费、以及暗中亏本卖的产品】，严禁提文字排版废话。 - 最后，你结合审计官意见修正问题，在 04_经营看板与报告/ 生成《今日经营决策一页纸.md》，并向我汇报：最需调价/止损的产品、身上没钱的最主要原因、以及仍缺的 待核实 单据。 跑完后的 3 个关键复盘动作 1. 点开 DeepSeek Harness 的 Subagent 面板 & 面包屑切换器 ：亲自切进 Subagent 1、2、3 的子会话里看一看——体会什么叫“每个员工只在自己干净的桌子干活，主控桌面永远清爽”。 2. 在 Trajectory 里核查总耗时与 Token 成本 。 3. 启动自进化飞轮（也是今后用一切 AI 系统的习惯） ：找出《今日经营决策一页纸.md》里 1 个还不合你心意的地方，立刻补写一条规则进 AGENTS.md 或 SKILL.md —— 下一次，你的整个 AI 团队就会自动避开这个坑。 --- 6 天结业总自检（通用能力迁移） 当你完成今天这一战，你手里不仅有了一套能每天帮你算毛利、定报价、查现金流的桌面端实战系统，更重要的是你已经掌握了 可以复制到任何未来新工作的通用 AI 原生工作法 ： - 通用概念 ：分清大脑、桌面（上下文）、幻觉、MCP 工具、底座（Harness）、技能（Skill）与子智能体（Subagent）。 - 上下文控制 ：任何复杂任务都懂得先落盘底稿、再开干净窗口，不跟 AI 在烂会话里死磕。 - RePPIT 与 Spec ：先调研、再比选、后审 Spec 再执行，把返工消灭在动笔前。 - 经验资产化 ：习惯用 AGENTS.md 管环境、用 SKILL.md 固化个人判断，甚至用 Creator Mode 造专属小工具。 - 环境与多视角审查 ：懂得拆小步验证、整理 Agent-Ready 目录，并用独立窗口/不同模型互相挑刺。 - 多 Agent 编排 ：能用 4 种协作阵型调度多角色 AI 团队，在“回路之上”靠意图、品味与系统迭代实现持续提效。"}];
+const STORE_DONE = 'dsh_tutorial_done_v1';
+const STORE_CHK = 'dsh_tutorial_checks_v1';
+const STORE_THEME = 'dsh_tutorial_theme_v1';
+
+// Safe storage wrapper (prevents SecurityError crash in WeChat / sandboxed WebViews)
+var safeStore = (function() {
+  var mem = {};
+  return {
+    get: function(k) {
+      try { return window.localStorage.getItem(k); } catch (e) { return mem[k] || null; }
+    },
+    set: function(k, v) {
+      try { window.localStorage.setItem(k, v); } catch (e) { mem[k] = String(v); }
+    },
+    remove: function(k) {
+      try { window.localStorage.removeItem(k); } catch (e) { delete mem[k]; }
+    }
+  };
+})();
+
+function safeParseJson(str) {
+  try { return JSON.parse(str || '{}') || {}; } catch (e) { return {}; }
+}
+
+var doneMap = safeParseJson(safeStore.get(STORE_DONE));
+var chkMap = safeParseJson(safeStore.get(STORE_CHK));
+var rawHash = (location.hash || '').replace(/^#/, '').replace(/^sec-/, '');
+var curId = (rawHash && DOCS.some(function(d) { return d.id === rawHash; })) ? rawHash : DOCS[0].id;
+
+if (safeStore.get(STORE_THEME) === 'dark') {
+  document.body.classList.add('dark');
+  setThemeBtn(true);
+}
+
+document.body.classList.add('js-on');
+
+function renderProgress() {
+  const total = DOCS.length;
+  const count = DOCS.filter(d => doneMap[d.id]).length;
+  const pct = Math.round((count / total) * 100);
+  document.getElementById('prog-txt').textContent = `学习进度 ${count}/${total}`;
+  document.getElementById('prog-pct').textContent = `${pct}%`;
+  document.getElementById('prog-fill').style.width = `${pct}%`;
+}
+
+function renderNav() {
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  const list = DOCS.filter(d => !q || d.title.toLowerCase().includes(q) || d.badge.toLowerCase().includes(q) || d.text.toLowerCase().includes(q));
+  const nav = document.getElementById('nav');
+  if (!list.length) {
+    nav.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);font-size:13px">未找到匹配章节</div>';
+    return;
+  }
+  nav.innerHTML = list.map(d => `
+    <div class="nav-item ${d.id === curId ? 'active' : ''}" onclick="goDoc('${d.id}')">
+      <span class="nav-badge">${d.badge}</span>
+      <span class="nav-title">${d.title}</span>
+      ${doneMap[d.id] ? '<span class="nav-done">✓</span>' : ''}
+    </div>
+  `).join('');
+}
+
+function goDoc(id) {
+  const idx = DOCS.findIndex(d => d.id === id);
+  if (idx < 0) return;
+  curId = id;
+  location.hash = id;
+  const d = DOCS[idx];
+  document.getElementById('crumb').innerHTML = `${d.badge} › <b>${d.title}</b>`;
+  const art = document.getElementById('article');
+  art.innerHTML = d.html;
+
+  // Restore interactive checkboxes
+  art.querySelectorAll('input[type=checkbox][data-ck]').forEach(el => {
+    if (chkMap[el.dataset.ck]) el.checked = true;
+  });
+
+  hideTip();
+  if (/^day[1-5]$/.test(id)) {
+    applyGlossaryTips(art);
+  }
+  updateTableHints();
+
+  const db = document.getElementById('done-btn');
+  if (doneMap[id]) {
+    db.classList.add('on');
+    db.textContent = '✓ 已学完';
+  } else {
+    db.classList.remove('on');
+    db.textContent = '标记已学';
+  }
+
+  document.getElementById('prev-btn').disabled = idx === 0;
+  document.getElementById('next-btn').disabled = idx === DOCS.length - 1;
+  document.getElementById('prev-btn').textContent = idx > 0 ? `← ${DOCS[idx - 1].badge}` : '← 已是第一节';
+  document.getElementById('next-btn').textContent = idx < DOCS.length - 1 ? `${DOCS[idx + 1].badge} →` : '已是最后一节';
+
+  renderNav();
+  document.getElementById('scroll').scrollTop = 0;
+  closeSide();
+}
+
+function stepDoc(delta) {
+  const idx = DOCS.findIndex(d => d.id === curId);
+  const nxt = idx + delta;
+  if (nxt >= 0 && nxt < DOCS.length) goDoc(DOCS[nxt].id);
+}
+
+function toggleDone() {
+  if (doneMap[curId]) delete doneMap[curId];
+  else doneMap[curId] = 1;
+  safeStore.set(STORE_DONE, JSON.stringify(doneMap));
+  renderProgress();
+  goDoc(curId);
+}
+
+function toggleCheck(el) {
+  if (el.checked) chkMap[el.dataset.ck] = 1;
+  else delete chkMap[el.dataset.ck];
+  safeStore.set(STORE_CHK, JSON.stringify(chkMap));
+}
+
+function copyCode(btn) {
+  const text = btn.closest('.code-wrap').querySelector('pre code').textContent;
+  const ok = () => {
+    btn.textContent = '✓ 已复制';
+    btn.classList.add('ok');
+    setTimeout(() => { btn.textContent = '复制内容'; btn.classList.remove('ok'); }, 1600);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(ok).catch(() => fallbackCopy(text, ok));
+  } else {
+    fallbackCopy(text, ok);
+  }
+}
+
+function fallbackCopy(text, cb) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); cb(); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+function setThemeBtn(dark) {
+  document.getElementById('theme-btn').innerHTML = dark
+    ? '☀️ <span class="theme-lbl">浅色</span>'
+    : '🌙 <span class="theme-lbl">深色</span>';
+}
+
+function toggleTheme() {
+  var dark = document.body.classList.toggle('dark');
+  safeStore.set(STORE_THEME, dark ? 'dark' : 'light');
+  setThemeBtn(dark);
+}
+
+function toggleFont() {
+  document.getElementById('article').classList.toggle('fs-lg');
+  updateTableHints();
+}
+
+function toggleSide() {
+  const open = document.getElementById('side').classList.toggle('open');
+  document.getElementById('backdrop').classList.toggle('show', open);
+}
+
+function closeSide() {
+  document.getElementById('side').classList.remove('open');
+  document.getElementById('backdrop').classList.remove('show');
+}
+
+function updateTableHints() {
+  requestAnimationFrame(() => {
+    document.querySelectorAll('#article .tbl-wrap').forEach(wrap => {
+      let hint = wrap.nextElementSibling;
+      const isHint = hint && hint.classList.contains('tbl-hint');
+      if (!isHint) {
+        hint = document.createElement('div');
+        hint.className = 'tbl-hint';
+        hint.textContent = '← 左右滑动查看完整表格 →';
+        wrap.parentNode.insertBefore(hint, wrap.nextSibling);
+      }
+      hint.classList.toggle('visible', wrap.scrollWidth > wrap.clientWidth + 4);
+    });
+  });
+}
+
+function resetAll() {
+  if (!confirm('确定要清除所有学习进度与自检勾选记录吗？')) return;
+  doneMap = {};
+  chkMap = {};
+  safeStore.remove(STORE_DONE);
+  safeStore.remove(STORE_CHK);
+  renderProgress();
+  goDoc(curId);
+}
+
+document.getElementById('search').addEventListener('input', renderNav);
+window.addEventListener('hashchange', function() {
+  var hid = (location.hash || '').replace(/^#/, '').replace(/^sec-/, '');
+  if (hid && hid !== curId && DOCS.some(function(d) { return d.id === hid; })) goDoc(hid);
+});
+
+// --- 12 Core AI Glossary Tooltips (Day 1 ~ Day 5, ES5/ES6 compatible, no lookbehind/named groups) ---
+var GLOSSARY = [
+  {
+    key: 'system-prompt',
+    term: 'System Prompt（系统指令）',
+    plain: '贴在工位墙上的最高厂规',
+    role: '设定角色、原则与绝对红线（比如“找不到依据绝不瞎猜”）。',
+    re: 'System Prompt|系统指令',
+    ascii: true
+  },
+  {
+    key: 'context-window',
+    term: 'Context Window（上下文窗口）',
+    plain: 'AI 面前那张“工作桌面”的大小',
+    role: '你贴的话 + AI 读的文件 + 之前的回复全占桌面空间。',
+    re: 'Context Window|上下文窗口',
+    ascii: true
+  },
+  {
+    key: 'tool-calling',
+    term: 'Tool Calling（工具调用）',
+    plain: 'AI 自己伸手去翻文件夹、打开文档、搜索、保存文件',
+    role: '让 AI 从“靠猜”变成“看真实证据干活”。',
+    re: 'Tool Calling|工具调用',
+    ascii: true
+  },
+  {
+    key: 'subagent',
+    term: 'Subagent（子智能体）',
+    plain: '主 AI 临时派出去分头干活的“专职小帮手”',
+    role: '隔离复杂工作流、避免主桌面被塞满（Day 5 重点用）。',
+    re: 'Subagents?|子智能体',
+    ascii: true
+  },
+  {
+    key: 'hallucination',
+    term: 'Hallucination（幻觉）',
+    plain: 'AI 不懂装懂、一本正经地编造事实或数字',
+    role: '必须靠“给足真实资料 + 强制标注出处 + 独立审查”消除。',
+    re: 'Hallucination|幻觉',
+    ascii: true
+  },
+  {
+    key: 'llm',
+    term: 'LLM（大语言模型）',
+    plain: '超级大脑本身（如 DeepSeek、Claude、GPT）',
+    role: '负责理解语义、逻辑推理和生成文字。',
+    re: 'LLMs?|大语言模型',
+    ascii: true
+  },
+  {
+    key: 'prompt',
+    term: 'Prompt（提示词）',
+    plain: '你给 AI 派活时说的话 / 写的指令',
+    role: '提示词越模糊，产出越像平庸套话。',
+    re: 'Prompts?|提示词',
+    ascii: true
+  },
+  {
+    key: 'token',
+    term: 'Token（词元）',
+    plain: 'AI 读字与计费的最小单位（1个汉字 ≈ 1.5~2 Token）',
+    role: '用来衡量“花了多少成本”和“桌面还剩多少空间”。',
+    re: 'Tokens?|词元',
+    ascii: true
+  },
+  {
+    key: 'mcp',
+    term: 'MCP（模型上下文协议）',
+    plain: 'AI 世界的“USB-C 通用接口”',
+    role: '让桌面端像插 U 盘一样接上外部软件（云文档、表格、数据库等）。',
+    re: 'MCP|模型上下文协议',
+    ascii: true
+  },
+  {
+    key: 'harness',
+    term: 'Harness（运行底座）',
+    plain: '把模型包装成可用工作台的“外壳系统”',
+    role: 'DeepSeek 的公式：Model + Harness = Agent。本课用的桌面版就是它。',
+    re: 'Harness|运行底座',
+    ascii: true
+  },
+  {
+    key: 'skill',
+    term: 'Skill（技能）',
+    plain: '写进文档里的可复用“标准 SOP + 判断经验”',
+    role: '把你最擅长的某套做事流程固化下来，随叫随用。',
+    re: 'Skills?|技能',
+    ascii: true
+  },
+  {
+    key: 'agent',
+    term: 'Agent（智能体）',
+    plain: '大脑 + 手脚 + 自主检查循环',
+    role: '为了完成目标能自己连续操作好几步、边看结果边修正。',
+    re: 'Agents?|智能体',
+    ascii: true
+  }
+];
+
+var GLOSSARY_MAP = {};
+for (var gi = 0; gi < GLOSSARY.length; gi++) {
+  GLOSSARY_MAP[GLOSSARY[gi].key] = GLOSSARY[gi];
+}
+var GLOSSARY_RE = new RegExp(
+  GLOSSARY.map(function(g) { return '(' + g.re + ')'; }).join('|'),
+  'g'
+);
+var SKIP_TAGS = { PRE:1, CODE:1, A:1, BUTTON:1, INPUT:1, TEXTAREA:1, SELECT:1, SCRIPT:1, STYLE:1, H1:1, H2:1, H3:1, H4:1 };
+
+function isWordBoundaryOk(txt, start, end, matched) {
+  if (/^[A-Za-z]/.test(matched)) {
+    var prev = start > 0 ? txt.charAt(start - 1) : '';
+    var next = end < txt.length ? txt.charAt(end) : '';
+    if (/[A-Za-z_]/.test(prev) || /[A-Za-z_.\-]/.test(next)) return false;
+    if (matched === 'Harness' && start >= 9 && txt.slice(start - 9, start) === 'DeepSeek ') return false;
+  }
+  return true;
+}
+
+function applyGlossaryTips(root) {
+  if (!document.createTreeWalker) return;
+  var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: function(node) {
+      if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+      var p = node.parentElement;
+      while (p && p !== root) {
+        if (SKIP_TAGS[p.tagName] || (p.classList && p.classList.contains('term-tip'))) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        p = p.parentElement;
+      }
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+
+  var nodes = [];
+  var cur;
+  while ((cur = walker.nextNode())) nodes.push(cur);
+
+  for (var ni = 0; ni < nodes.length; ni++) {
+    var textNode = nodes[ni];
+    var txt = textNode.nodeValue;
+    GLOSSARY_RE.lastIndex = 0;
+    if (!GLOSSARY_RE.test(txt)) continue;
+    GLOSSARY_RE.lastIndex = 0;
+
+    var frag = document.createDocumentFragment();
+    var last = 0;
+    var m;
+    var changed = false;
+    while ((m = GLOSSARY_RE.exec(txt)) !== null) {
+      var matchedKey = null;
+      for (var k = 0; k < GLOSSARY.length; k++) {
+        if (m[k + 1] !== undefined) { matchedKey = GLOSSARY[k].key; break; }
+      }
+      if (matchedKey && isWordBoundaryOk(txt, m.index, m.index + m[0].length, m[0])) {
+        if (m.index > last) frag.appendChild(document.createTextNode(txt.slice(last, m.index)));
+        var span = document.createElement('span');
+        span.className = 'term-tip';
+        span.setAttribute('data-term', matchedKey);
+        span.setAttribute('tabindex', '0');
+        span.textContent = m[0];
+        frag.appendChild(span);
+        changed = true;
+      } else {
+        if (m.index > last) frag.appendChild(document.createTextNode(txt.slice(last, m.index)));
+        frag.appendChild(document.createTextNode(m[0]));
+      }
+      last = m.index + m[0].length;
+    }
+    if (changed) {
+      if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
+      textNode.parentNode.replaceChild(frag, textNode);
+    }
+  }
+}
+
+const tipEl = document.getElementById('glossary-tip');
+let activeTipTarget = null;
+
+function showTip(target) {
+  const g = GLOSSARY_MAP[target.dataset.term];
+  if (!g) return;
+  activeTipTarget = target;
+  tipEl.innerHTML = `<div class="gt-title">${g.term}</div><div class="gt-plain"><b>大白话：</b>${g.plain}</div><div class="gt-role">${g.role}</div>`;
+  tipEl.classList.add('show');
+  tipEl.setAttribute('aria-hidden', 'false');
+
+  // Position cleanly inside viewport on desktop (mobile docks to bottom via CSS)
+  if (window.innerWidth > 600) {
+    const rect = target.getBoundingClientRect();
+    const tw = tipEl.offsetWidth || 280;
+    const th = tipEl.offsetHeight || 90;
+    let left = rect.left + rect.width / 2 - tw / 2;
+    left = Math.max(10, Math.min(left, window.innerWidth - tw - 10));
+    let top = rect.top - th - 10;
+    if (top < 10) top = rect.bottom + 10;
+    tipEl.style.left = `${left}px`;
+    tipEl.style.top = `${top}px`;
+  }
+}
+
+function hideTip() {
+  activeTipTarget = null;
+  tipEl.classList.remove('show');
+  tipEl.setAttribute('aria-hidden', 'true');
+}
+
+const artEl = document.getElementById('article');
+artEl.addEventListener('mouseover', e => {
+  const t = e.target.closest('.term-tip');
+  if (t) showTip(t);
+});
+artEl.addEventListener('mouseout', e => {
+  const t = e.target.closest('.term-tip');
+  if (t && t === activeTipTarget) hideTip();
+});
+artEl.addEventListener('focusin', e => {
+  const t = e.target.closest('.term-tip');
+  if (t) showTip(t);
+});
+artEl.addEventListener('focusout', e => {
+  const t = e.target.closest('.term-tip');
+  if (t) hideTip();
+});
+artEl.addEventListener('click', e => {
+  const t = e.target.closest('.term-tip');
+  if (t) {
+    if (activeTipTarget === t) hideTip();
+    else showTip(t);
+  } else {
+    hideTip();
+  }
+});
+document.getElementById('scroll').addEventListener('scroll', hideTip);
+window.addEventListener('resize', () => { hideTip(); updateTableHints(); });
+tipEl.addEventListener('click', hideTip);
+
+renderProgress();
+goDoc(curId);
+</script>
+</body>
+</html>
